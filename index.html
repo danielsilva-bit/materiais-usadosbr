@@ -247,6 +247,30 @@
   .trilha:hover .t-seta, .trilha:focus-visible .t-seta { background: rgba(255,255,255,.32); }
   @media (prefers-reduced-motion: reduce) { .trilha { transition: none; } .trilha:hover { transform: none; } }
 
+  /* Card do CRM (início) */
+  .crm-card {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 20px 22px; border-radius: 18px; text-decoration: none; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgba(11,45,78,.06); transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .crm-card:hover, .crm-card:focus-visible { border-color: var(--cor-lojas); box-shadow: 0 10px 24px -12px rgba(11,45,78,.35); transform: translateY(-2px); }
+  .crm-icone {
+    width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0;
+    background: var(--navy); color: var(--lima);
+  }
+  .crm-icone svg { width: 26px; height: 26px; }
+  .crm-texto { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; }
+  .crm-texto .t-marca { color: var(--cor-lojas); }
+  .crm-texto strong { font: 700 20px/1.25 Poppins, sans-serif; }
+  .crm-texto > span:last-child { color: var(--muted); }
+  .crm-botao {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 999px;
+    background: var(--verde); color: #04210F; font: 700 15px Poppins, sans-serif; white-space: nowrap;
+  }
+  @media (max-width: 599px) { .crm-botao { width: 100%; justify-content: center; } }
+  @media (prefers-reduced-motion: reduce) { .crm-card { transition: none; } .crm-card:hover { transform: none; } }
+
   /* Página da trilha */
   .trilha-topo { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; }
   .trilha-barra { width: 6px; align-self: stretch; border-radius: 3px; background: var(--cor-egv); }
@@ -430,6 +454,15 @@
               '<span class="t-qtd">' + n + (n === 1 ? ' vídeo' : ' vídeos') + '</span></a>';
           }).join('') + '</div>' +
         '</div>' +
+        '<a class="crm-card" href="https://crm.tudoem1.app/" target="_blank" rel="noopener">' +
+          '<span class="crm-icone" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 2 4-4M8 21h8"/></svg>' +
+          '</span>' +
+          '<span class="crm-texto"><span class="t-marca">Tudo em 1</span><strong>CRM Tudo em 1</strong>' +
+            '<span>Um só acesso para EGV, lojas e concessionárias.</span></span>' +
+          '<span class="crm-botao">Abrir o CRM <span aria-hidden="true">&#8599;</span>' +
+            '<span class="sr-only"> (abre em nova aba)</span></span>' +
+        '</a>' +
       '</section>';
     topo();
   }
