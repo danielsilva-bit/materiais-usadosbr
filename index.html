@@ -91,7 +91,7 @@
   main { padding: 12px 16px 40px; max-width: 1600px; margin: 0 auto; }
 
   /* Grade */
-  .grade { display: grid; gap: 24px 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .grade { display: grid; gap: 24px 16px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
   .card { display: block; text-decoration: none; color: inherit; border-radius: var(--radius); }
   .thumb {
     position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden;
@@ -272,7 +272,7 @@
   @media (prefers-reduced-motion: reduce) { .crm-card { transition: none; } .crm-card:hover { transform: none; } }
 
   /* Links da trilha (barra no topo da trilha e card embaixo do vídeo) */
-  .links-topo { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin: 0 0 24px; max-width: 760px; }
+  .links-topo { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); margin: 0 0 24px; max-width: 760px; }
   .link-item {
     display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
     background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none;
@@ -292,6 +292,7 @@
   .link-revenda .link-icone { background: var(--navy) !important; }
   .link-revenda .link-icone svg { width: 28px; height: 22px; }
   .link-revenda .carro { width: 84px; height: 35px; margin-left: auto; flex-shrink: 0; transition: transform .25s; }
+  @media (max-width: 359px) { .link-revenda .carro { display: none; } }
   .link-revenda:hover .carro, .link-revenda:focus-visible .carro { transform: translateX(4px); }
   .carro-corpo { fill: var(--navy); }
   .carro-vidro { fill: #BFD8F5; }
@@ -300,7 +301,7 @@
   .carro-calota { fill: #9FB0C2; }
   @media (prefers-color-scheme: dark) { .carro-corpo { fill: #2B5A8A; } .link-revenda .link-icone { background: #0E3860 !important; } }
   @media (prefers-reduced-motion: reduce) { .link-revenda .carro { transition: none; } .link-revenda:hover .carro { transform: none; } }
-  .links-video .links-lista { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .links-video .links-lista { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
   .links-video .link-item { background: var(--bg); }
   @media (prefers-reduced-motion: reduce) { .link-item { transition: none; } .link-item:hover { transform: none; } }
 
@@ -310,6 +311,27 @@
   .trilha-topo.t-lojas .trilha-barra { background: var(--cor-lojas); }
   .trilha-topo h1 { margin: 0; font-size: 24px; line-height: 1.2; }
   .trilha-topo h1 small { display: block; font-size: 13px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .visao { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 22px; }
+  .visao-rotulo { font-size: 13px; color: var(--muted); margin-right: 4px; }
+  .visao-op {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+    padding: 6px 14px; border-radius: 999px; font: 600 14px Poppins, sans-serif;
+  }
+  .visao-op[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .visao-op.v-internos[aria-pressed="true"] { background: var(--cor-interno); border-color: var(--cor-interno); color: #3A2400; }
+  .visao-op.v-internos::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--cor-interno); margin-right: 6px; }
+  .visao-op.v-internos[aria-pressed="true"]::before { background: #3A2400; }
+  @media (prefers-color-scheme: dark) { .visao-op[aria-pressed="true"]:not(.v-internos) { background: var(--verde); border-color: var(--verde); color: #04210F; } }
+  .secao + .secao { margin-top: 36px; }
+  .secao-titulo {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px;
+    font-size: 17px; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--border);
+  }
+  .secao-titulo span { font: 400 13px "Nunito Sans", sans-serif; color: var(--muted); }
+  .secao-interna .secao-titulo { border-bottom-color: var(--cor-interno); }
+  .secao-interna .secao-titulo::before {
+    content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--cor-interno); align-self: center;
+  }
   .busca-titulo { font-size: 18px; margin: 4px 0 18px; }
   .aviso-copia { font-size: 13px; color: var(--muted); margin-left: 8px; }
 
@@ -390,7 +412,13 @@
   var app = document.getElementById('app');
   var q = document.getElementById('q');
   var USUARIO = {};
-  var estado = { cat: '', busca: '' };
+  var estado = { cat: '', busca: '', visao: lerVisao() };
+  // Seletor Tudo / Para todos / Interno (só contas @usadosbr.com). Fica lembrado neste navegador.
+  function lerVisao() {
+    try { var v = localStorage.getItem('materiais_visao'); return v === 'abertos' || v === 'internos' ? v : 'tudo'; }
+    catch (e) { return 'tudo'; }
+  }
+  function salvarVisao(v) { try { localStorage.setItem('materiais_visao', v); } catch (e) {} }
   var ROTULO = { egv: 'EGV', lojas: 'Lojas' };
   // Trilhas da tela de início (a ordem aqui é a ordem dos botões)
   var TRILHAS = [
@@ -485,12 +513,14 @@
           '<h1>' + (nome ? 'Olá, ' + esc(nome) + '!' : 'Olá!') + '</h1>' +
           '<p>Escolha a sua trilha de vídeos.</p>' +
           '<div class="trilhas">' + TRILHAS.map(function (t) {
-            var n = daTrilha(t.cat).length;
+            var lista = daTrilha(t.cat), n = lista.length;
+            var ni = lista.filter(function (v) { return v.interno; }).length;
             return '<a class="trilha t-' + t.cat + '" href="#' + t.cat + '">' +
               '<span class="t-seta" aria-hidden="true">&rarr;</span>' +
               '<span class="t-marca">Tudo em 1</span>' +
               '<strong>' + esc(t.nome) + '</strong>' +
-              '<span class="t-qtd">' + n + (n === 1 ? ' vídeo' : ' vídeos') + '</span></a>';
+              '<span class="t-qtd">' + n + (n === 1 ? ' vídeo' : ' vídeos') +
+                (ni ? ' · ' + ni + (ni === 1 ? ' interno' : ' internos') : '') + '</span></a>';
           }).join('') + '</div>' +
         '</div>' +
         '<a class="crm-card" href="https://crm.tudoem1.app/" target="_blank" rel="noopener">' +
@@ -516,7 +546,8 @@
       '<div class="trilha-topo t-' + cat + '"><span class="trilha-barra" aria-hidden="true"></span>' +
         '<h1><small>Tudo em 1</small>' + esc(t.nome) + '</h1></div>' +
       linksTrilha(cat, 'links-topo') +
-      grade(daTrilha(cat));
+      seletorVisao() +
+      secoesTrilha(daTrilha(cat));
     topo();
   }
 
@@ -567,14 +598,56 @@
     return '<nav class="links-topo" aria-label="Links da trilha">' + itens + '</nav>';
   }
 
+  // Dentro da trilha: "Para todos" e "Interno · Usadosbr".
+  // Quem é de fora nunca recebe vídeo interno, então vê uma lista só, sem títulos.
+  function secoesTrilha(lista) {
+    var abertos = lista.filter(function (v) { return !v.interno; });
+    var internos = lista.filter(function (v) { return v.interno; });
+    if (USUARIO.interno && estado.visao === 'abertos') return grade(abertos);
+    if (USUARIO.interno && estado.visao === 'internos') {
+      return internos.length ? grade(internos) : '<p class="vazio">Esta trilha ainda não tem vídeos internos.</p>';
+    }
+    if (!internos.length) return grade(abertos);
+    return '<section class="secao" aria-labelledby="sec-todos">' +
+        '<h2 class="secao-titulo" id="sec-todos">Para todos<span>o que lojas e corretoras também veem</span></h2>' +
+        grade(abertos) +
+      '</section>' +
+      '<section class="secao secao-interna" aria-labelledby="sec-interno">' +
+        '<h2 class="secao-titulo" id="sec-interno">Interno · Usadosbr<span>só contas @usadosbr.com</span></h2>' +
+        grade(internos) +
+      '</section>';
+  }
+
+  function seletorVisao() {
+    if (!USUARIO.interno) return '';
+    var ops = [['tudo', 'Tudo'], ['abertos', 'Para todos'], ['internos', 'Interno']];
+    return '<div class="visao" role="group" aria-label="Mostrar vídeos">' +
+      '<span class="visao-rotulo">Mostrar</span>' +
+      ops.map(function (o) {
+        return '<button type="button" class="visao-op v-' + o[0] + '" data-visao="' + o[0] + '" aria-pressed="' + (estado.visao === o[0]) + '">' + o[1] + '</button>';
+      }).join('') + '</div>';
+  }
+
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('.visao-op');
+    if (!b) return;
+    estado.visao = b.dataset.visao;
+    salvarVisao(estado.visao);
+    if (estado.busca.trim()) renderBusca(); else rota();
+    var foco = app.querySelector('.visao-op[data-visao="' + estado.visao + '"]');
+    if (foco) foco.focus();
+  });
+
   // Resultado da busca: procura em todas as trilhas
   function renderBusca() {
     var b = normal(estado.busca);
     var lista = VIDEOS.filter(function (v) {
+      if (USUARIO.interno && estado.visao === 'abertos' && v.interno) return false;
+      if (USUARIO.interno && estado.visao === 'internos' && !v.interno) return false;
       return normal(v.titulo + ' ' + v.descricao + ' ' + (v.passos || []).join(' ')).indexOf(b) >= 0;
     });
     document.title = 'Busca · Materiais Usadosbr';
-    app.innerHTML = '<h1 class="busca-titulo">Resultados para “' + esc(estado.busca.trim()) + '”</h1>' + grade(lista);
+    app.innerHTML = '<h1 class="busca-titulo">Resultados para “' + esc(estado.busca.trim()) + '”</h1>' + seletorVisao() + grade(lista);
   }
 
   function renderAssistir(v) {

@@ -36,6 +36,8 @@ Dono: Daniel (Usadosbr). Textos da página em português do Brasil.
 - Página da trilha: grade de miniaturas 16:9, com a duração no canto, o título e o canal "Usadosbr".
 - Contorno das miniaturas: EGV azul #2F80ED, Lojas verde #19C267, as duas em degradê, uso interno laranja #FFB020.
 - A busca procura em todas as trilhas.
+- Dentro da trilha, para contas @usadosbr.com: seções "Para todos" e "Interno · Usadosbr" e o seletor Tudo / Para todos / Interno.
+  Quem é de fora vê uma lista só, sem seções nem seletor. A ordem dos vídeos é a ordem das linhas da aba Videos.
 - Ao clicar: tela de assistir com o player grande, título, descrição, "Neste vídeo" (passos numerados), botão "Copiar link do vídeo" e a coluna "Mais vídeos".
 - Cada vídeo tem link próprio por hash (ex.: #relatorio-pre-aprovados).
 
