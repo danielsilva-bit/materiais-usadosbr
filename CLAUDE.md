@@ -27,6 +27,7 @@ Dono: Daniel (Usadosbr). Textos da página em português do Brasil.
 - Fontes: Poppins (títulos) e Nunito Sans (texto), do Google Fonts.
 - O logo tem texto branco: usar só sobre fundo escuro.
 - Responsivo (celular primeiro), com modo escuro e foco visível no teclado.
+- Nada de emoji no site. Ícones e ilustrações sempre desenhados em SVG, no estilo de traço dos ícones existentes.
 
 ## Layout
 - Barra do topo azul-marinho com o logo e a busca.
@@ -54,6 +55,14 @@ id, titulo, descricao, categoria (egv, lojas ou "egv, lojas"), duracao, drive, p
 2. Como subir a base no Simulador de pré-aprovação | lojas | 1:37
 3. Como extrair o relatório de pré-aprovados | egv e lojas | 1:10
 4. EGV Auto Service: cadastrando corretoras | egv | 2:28 | interno
+
+## Conferência de vídeo novo (obrigatória antes de publicar)
+- Antes de liberar um vídeo novo, conferir os quadros dele à procura de telas internas:
+  principalmente a tela CONTAS (ADM interno da UBR), dados reais de clientes, CPFs, e-mails, valores.
+- Ferramenta: ferramentas/conferir-video.html (mostra um quadro a cada N segundos). Precisa do .mp4 no computador.
+- Achou tela interna: avisar o Daniel e não publicar como aberto. Ele decide entre regravar, cortar ou marcar como interno.
+- Interno (coluna interno = SIM) é só para contas @usadosbr.com, e o arquivo fica na pasta "Materiais Usadosbr - Interno" do Drive.
+  Vídeo aberto para todos fica na pasta "Materiais CRM".
 
 ## Atenção
 - O vídeo 4 é de uso interno: só contas @usadosbr.com recebem. Mostrar a etiqueta "Uso interno" e o alerta "Não envie às corretoras".

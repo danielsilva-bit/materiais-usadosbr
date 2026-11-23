@@ -271,6 +271,39 @@
   @media (max-width: 599px) { .crm-botao { width: 100%; justify-content: center; } }
   @media (prefers-reduced-motion: reduce) { .crm-card { transition: none; } .crm-card:hover { transform: none; } }
 
+  /* Links da trilha (barra no topo da trilha e card embaixo do vídeo) */
+  .links-topo { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin: 0 0 24px; max-width: 760px; }
+  .link-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none;
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .link-item:hover, .link-item:focus-visible { box-shadow: 0 8px 20px -12px rgba(11,45,78,.45); transform: translateY(-1px); }
+  .link-item.t-egv:hover, .link-item.t-egv:focus-visible { border-color: var(--cor-egv); }
+  .link-item.t-lojas:hover, .link-item.t-lojas:focus-visible { border-color: var(--cor-lojas); }
+  .link-icone { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; color: #fff; }
+  .link-item.t-egv .link-icone { background: #1D63C4; }
+  .link-item.t-lojas .link-icone { background: #0A7A40; }
+  .link-icone svg { width: 20px; height: 20px; }
+  .link-texto { display: flex; flex-direction: column; min-width: 0; }
+  .link-texto strong { font: 600 15px/1.3 Poppins, sans-serif; }
+  .link-texto span { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Card do Painel Revenda: "U" da Usadosbr no ícone e um carro à direita */
+  .link-revenda .link-icone { background: var(--navy) !important; }
+  .link-revenda .link-icone svg { width: 28px; height: 22px; }
+  .link-revenda .carro { width: 84px; height: 35px; margin-left: auto; flex-shrink: 0; transition: transform .25s; }
+  .link-revenda:hover .carro, .link-revenda:focus-visible .carro { transform: translateX(4px); }
+  .carro-corpo { fill: var(--navy); }
+  .carro-vidro { fill: #BFD8F5; }
+  .carro-faixa { fill: var(--cor-lojas); }
+  .carro-roda { fill: #13202E; }
+  .carro-calota { fill: #9FB0C2; }
+  @media (prefers-color-scheme: dark) { .carro-corpo { fill: #2B5A8A; } .link-revenda .link-icone { background: #0E3860 !important; } }
+  @media (prefers-reduced-motion: reduce) { .link-revenda .carro { transition: none; } .link-revenda:hover .carro { transform: none; } }
+  .links-video .links-lista { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .links-video .link-item { background: var(--bg); }
+  @media (prefers-reduced-motion: reduce) { .link-item { transition: none; } .link-item:hover { transform: none; } }
+
   /* Página da trilha */
   .trilha-topo { display: flex; align-items: center; gap: 12px; margin: 0 0 20px; }
   .trilha-barra { width: 6px; align-self: stretch; border-radius: 3px; background: var(--cor-egv); }
@@ -361,8 +394,14 @@
   var ROTULO = { egv: 'EGV', lojas: 'Lojas' };
   // Trilhas da tela de início (a ordem aqui é a ordem dos botões)
   var TRILHAS = [
-    { cat: 'lojas', nome: 'Lojas e Concessionárias' },
-    { cat: 'egv', nome: 'EGV' }
+    { cat: 'lojas', nome: 'Lojas e Concessionárias', links: [
+      { titulo: 'Planilha modelo', sub: 'Importação de leads · CSV', href: 'assets/modelo-importacao-leads.csv', baixar: true },
+      { titulo: 'Painel Revenda', sub: 'console.usadosbr.com', href: 'https://console.usadosbr.com/painel-revenda', ilustra: 'revenda' }
+    ] },
+    { cat: 'egv', nome: 'EGV', links: [
+      { titulo: 'Planilha modelo', sub: 'Importação de leads · CSV', href: 'assets/modelo-importacao-leads.csv', baixar: true },
+      { titulo: 'Cadastro de corretoras', sub: 'vendas.usadosbr.com', href: 'https://vendas.usadosbr.com/', ilustra: 'credito' }
+    ] }
   ];
   function trilha(cat) { return TRILHAS.filter(function (t) { return t.cat === cat; })[0]; }
 
@@ -476,8 +515,56 @@
       voltar('#', 'Início') +
       '<div class="trilha-topo t-' + cat + '"><span class="trilha-barra" aria-hidden="true"></span>' +
         '<h1><small>Tudo em 1</small>' + esc(t.nome) + '</h1></div>' +
+      linksTrilha(cat, 'links-topo') +
       grade(daTrilha(cat));
     topo();
+  }
+
+  function nomeArquivo(caminho) { return String(caminho).split('/').pop(); }
+
+  var ICONE_BAIXAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+  var ICONE_ABRIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+
+  // Crédito: moeda com cifrão, em traço (mesmo estilo dos outros ícones)
+  var ICONE_CREDITO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M14.8 9.2c-.3-1-1.4-1.7-2.8-1.7-1.6 0-2.8.9-2.8 2.1 0 2.9 5.6 1.6 5.6 4.6 0 1.3-1.2 2.3-2.8 2.3-1.5 0-2.6-.7-2.9-1.8"/></svg>';
+
+  // "U" da Usadosbr (traços de velocidade + U inclinado), desenhado em SVG
+  var LOGO_U = '<svg viewBox="0 0 44 32" aria-hidden="true"><g fill="#19C267">' +
+    '<rect x="1" y="9" width="10" height="3.2" rx="1.6"/><rect x="3" y="15" width="9" height="3.2" rx="1.6"/><rect x="5" y="21" width="8" height="3.2" rx="1.6"/>' +
+    '<path d="M19 5h6.2l-2.4 13.2c-.6 3.4 1.2 5.6 4.3 5.6s5.4-2.2 6-5.6L35.5 5h6.2l-2.6 14.2C38 25.4 33.4 29 26.6 29S16.4 25.4 17.5 19.2z"/>' +
+    '</g></svg>';
+  // Carro (vista lateral), desenhado em SVG
+  var CARRO = '<svg class="carro" viewBox="0 0 120 50" aria-hidden="true">' +
+    '<path class="carro-corpo" d="M8 35c0-4 2-7 6-8l14-3 14-11c3-2 6-3 10-3h26c4 0 7 1 10 4l9 9 11 3c4 1 6 4 6 8v3c0 1-1 2-2 2h-9a11 11 0 0 0-21 0H45a11 11 0 0 0-21 0H10c-1 0-2-1-2-2z"/>' +
+    '<path class="carro-vidro" d="M47 23l9-8c2-1 3-2 6-2h9v10zM75 23V13h7c2 0 4 1 5 2l8 8z"/>' +
+    '<rect class="carro-faixa" x="30" y="29" width="70" height="3" rx="1.5"/>' +
+    '<circle class="carro-roda" cx="34.5" cy="40" r="8"/><circle class="carro-calota" cx="34.5" cy="40" r="3.2"/>' +
+    '<circle class="carro-roda" cx="90.5" cy="40" r="8"/><circle class="carro-calota" cx="90.5" cy="40" r="3.2"/>' +
+    '</svg>';
+
+  // Links da trilha: planilha modelo (baixa) e sistemas (abrem em nova aba).
+  // classe 'links-topo' = barra no topo da trilha; 'links-video' = card embaixo do vídeo
+  function linksTrilha(cat, classe) {
+    var t = trilha(cat);
+    if (!t || !t.links || !t.links.length) return '';
+    var itens = t.links.map(function (l) {
+      var attrs = l.baixar
+        ? ' download="' + esc(nomeArquivo(l.href)) + '"'
+        : ' target="_blank" rel="noopener"';
+      var revenda = l.ilustra === 'revenda';
+      return '<a class="link-item t-' + cat + (revenda ? ' link-revenda' : '') + '" href="' + esc(l.href) + '"' + attrs + '>' +
+        '<span class="link-icone" aria-hidden="true">' + (revenda ? LOGO_U : l.ilustra === 'credito' ? ICONE_CREDITO : l.baixar ? ICONE_BAIXAR : ICONE_ABRIR) + '</span>' +
+        '<span class="link-texto"><strong>' + esc(l.titulo) + '</strong><span>' + esc(l.sub) + '</span></span>' +
+        (revenda ? CARRO : '') +
+        (l.baixar ? '' : '<span class="sr-only"> (abre em nova aba)</span>') +
+      '</a>';
+    }).join('');
+    if (classe === 'links-video') {
+      return '<section class="caixa links-video" aria-labelledby="links-t"><h2 id="links-t">Links úteis · Tudo em 1 ' + esc(t.nome) + '</h2>' +
+        '<div class="links-lista">' + itens + '</div></section>';
+    }
+    return '<nav class="links-topo" aria-label="Links da trilha">' + itens + '</nav>';
   }
 
   // Resultado da busca: procura em todas as trilhas
@@ -518,6 +605,7 @@
         '<div class="caixa"><p>' + esc(v.descricao) + '</p></div>' +
         ((v.passos && v.passos.length) ? '<section class="caixa" aria-labelledby="neste"><h2 id="neste">Neste vídeo</h2><ol class="passos">' +
           v.passos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></section>' : '') +
+        linksTrilha(cat, 'links-video') +
       '</div>' +
       '<aside class="mais" aria-labelledby="mais-t"><h2 id="mais-t">Mais vídeos</h2><div class="lista">' +
         outros.map(function (o) {

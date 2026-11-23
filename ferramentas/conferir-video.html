@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conferir vídeo</title>
+<style>
+  :root { --navy: #0B2D4E; --bg: #F5F7FA; --text: #13202E; --muted: #5B6B7C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+  header { background: var(--navy); color: #fff; padding: 12px 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  input, button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid #2B4D70; }
+  #status { color: #B9CCE0; font-size: 13px; }
+  .grade { display: grid; gap: 10px; padding: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  figure { margin: 0; background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid #DCE3EA; }
+  canvas { width: 100%; display: block; background: #000; }
+  figcaption { padding: 4px 8px; font: 600 13px system-ui; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Conferir vídeo: quadros a cada N segundos</h1>
+  <label>Vídeo (URL) <input id="src" size="50"></label>
+  <label>A cada <input id="passo" type="number" value="5" min="1" style="width:60px"> s</label>
+  <button id="ir" type="button">Gerar quadros</button>
+  <span id="status"></span>
+</header>
+<div class="grade" id="grade"></div>
+<script>
+// Uso: conferir-video.html?src=URL_DO_MP4&passo=5[&salvar=1]  (o .mp4 precisa estar no servidor_videos.py)
+(function () {
+  var p = new URLSearchParams(location.search);
+  var src = document.getElementById('src'), passo = document.getElementById('passo');
+  src.value = p.get('src') || ''; passo.value = p.get('passo') || 5;
+  function fmt(t) { var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + ('0' + s).slice(-2); }
+  function gerar() {
+    var grade = document.getElementById('grade'), st = document.getElementById('status');
+    grade.innerHTML = ''; st.textContent = 'carregando…';
+    var v = document.createElement('video');
+    v.muted = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.src = src.value;
+    var salvar = p.get('salvar') === '1', origem = new URL(src.value, location.href).origin;
+    v.addEventListener('error', function () { st.textContent = 'não consegui abrir o vídeo'; });
+    v.addEventListener('loadedmetadata', function () {
+      var n = Number(passo.value) || 5, tempos = [];
+      for (var t = 0.5; t < v.duration; t += n) tempos.push(t);
+      var i = 0;
+      function proximo() {
+        if (i >= tempos.length) { st.textContent = tempos.length + ' quadros · ' + fmt(v.duration); document.body.dataset.pronto = '1'; return; }
+        v.currentTime = tempos[i];
+      }
+      v.addEventListener('seeked', function () {
+        var c = document.createElement('canvas');
+        c.width = 640; c.height = Math.round(640 * v.videoHeight / v.videoWidth);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        var f = document.createElement('figure');
+        f.appendChild(c);
+        var cap = document.createElement('figcaption'); cap.textContent = fmt(tempos[i]); f.appendChild(cap);
+        grade.appendChild(f);
+        st.textContent = (i + 1) + ' / ' + tempos.length;
+        var n = i; i++;
+        if (!salvar) return proximo();
+        // Envia o quadro ao servidor_videos.py, que salva como quadro_NNN.jpg
+        c.toBlob(function (b) {
+          fetch(origem + '/quadro?n=' + n, { method: 'POST', body: b }).finally(proximo);
+        }, 'image/jpeg', 0.85);
+      });
+      proximo();
+    });
+  }
+  document.getElementById('ir').addEventListener('click', gerar);
+  if (src.value) gerar();
+})();
+</script>
+</body>
+</html>
