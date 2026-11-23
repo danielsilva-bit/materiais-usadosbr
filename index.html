@@ -26,6 +26,9 @@
     --alert-border: #F5B759;
     --focus: #19C267;
     --radius: 12px;
+    --cor-egv: #2F80ED;
+    --cor-lojas: #19C267;
+    --cor-interno: #FFB020;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -78,6 +81,11 @@
     border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap;
   }
   .chip[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .chip[data-cat="egv"]::before, .chip[data-cat="lojas"]::before {
+    content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    margin-right: 7px; vertical-align: 0; background: var(--cor-egv);
+  }
+  .chip[data-cat="lojas"]::before { background: var(--cor-lojas); }
   @media (prefers-color-scheme: dark) { .chip[aria-pressed="true"] { background: var(--verde); color: #04210F; } }
 
   main { padding: 12px 16px 40px; max-width: 1600px; margin: 0 auto; }
@@ -90,6 +98,26 @@
     background: var(--navy);
   }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s; }
+
+  /* Contorno por categoria (a cor também aparece nos filtros) */
+  .thumb[class*="c-"] {
+    border: 3px solid transparent;
+    background: linear-gradient(var(--navy), var(--navy)) padding-box, var(--borda) border-box;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .c-egv     { --borda: linear-gradient(var(--cor-egv), var(--cor-egv)); --brilho: var(--cor-egv); }
+  .c-lojas   { --borda: linear-gradient(var(--cor-lojas), var(--cor-lojas)); --brilho: var(--cor-lojas); }
+  .c-ambos   { --borda: linear-gradient(90deg, var(--cor-egv), var(--cor-lojas)); --brilho: var(--cor-lojas); }
+  .c-interno { --borda: linear-gradient(var(--cor-interno), var(--cor-interno)); --brilho: var(--cor-interno); }
+  .card:hover .thumb[class*="c-"], .card:focus-visible .thumb[class*="c-"],
+  .mini:hover .thumb[class*="c-"], .mini:focus-visible .thumb[class*="c-"] {
+    box-shadow: 0 6px 18px -6px var(--brilho);
+    transform: translateY(-2px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .thumb[class*="c-"], .thumb img { transition: none; }
+    .card:hover .thumb[class*="c-"], .mini:hover .thumb[class*="c-"] { transform: none; }
+  }
   .card:hover .thumb img { transform: scale(1.03); }
   .capa {
     position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
@@ -286,9 +314,17 @@
     var img = id
       ? '<img src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w640" alt="" loading="lazy" onerror="this.outerHTML=this.parentNode.dataset.capa">'
       : capa(v);
-    return '<div class="thumb" data-capa="' + esc(capa(v)) + '">' + img +
+    return '<div class="thumb ' + corClasse(v) + '" data-capa="' + esc(capa(v)) + '">' + img +
       (v.interno ? '<span class="tag-interno">Uso interno</span>' : '') +
       '<span class="duracao">' + esc(v.duracao) + '</span></div>';
+  }
+
+  // Cor do contorno: interno ganha de tudo; EGV azul, Lojas verde, os dois em degradê.
+  function corClasse(v) {
+    if (v.interno) return 'c-interno';
+    var cat = v.categoria || [];
+    var egv = cat.indexOf('egv') >= 0, lojas = cat.indexOf('lojas') >= 0;
+    return egv && lojas ? 'c-ambos' : egv ? 'c-egv' : lojas ? 'c-lojas' : '';
   }
 
   function rotulos(v) {
