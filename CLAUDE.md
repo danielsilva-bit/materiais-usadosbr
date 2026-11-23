@@ -30,8 +30,11 @@ Dono: Daniel (Usadosbr). Textos da página em português do Brasil.
 
 ## Layout
 - Barra do topo azul-marinho com o logo e a busca.
-- Filtros: Todos, EGV, Lojas.
-- Grade de miniaturas 16:9, com a duração no canto, o título e o canal "Usadosbr".
+- Início: o Iago (assets/iago.png, mascote da empresa) e dois botões grandes de trilha:
+  "Tudo em 1 · Lojas e Concessionárias" (verde, #lojas) e "Tudo em 1 · EGV" (azul, #egv). Não existe mais "Todos".
+- Página da trilha: grade de miniaturas 16:9, com a duração no canto, o título e o canal "Usadosbr".
+- Contorno das miniaturas: EGV azul #2F80ED, Lojas verde #19C267, as duas em degradê, uso interno laranja #FFB020.
+- A busca procura em todas as trilhas.
 - Ao clicar: tela de assistir com o player grande, título, descrição, "Neste vídeo" (passos numerados), botão "Copiar link do vídeo" e a coluna "Mais vídeos".
 - Cada vídeo tem link próprio por hash (ex.: #relatorio-pre-aprovados).
 
