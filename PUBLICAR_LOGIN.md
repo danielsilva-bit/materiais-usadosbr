@@ -49,6 +49,26 @@ Com a URL `/exec` em mãos, o Claude coloca no `config.js` e publica.
 
 ---
 
+## Atualização: entrar com código por e-mail (para quem não tem conta Google)
+
+Quem está na aba **Autorizados** pode entrar sem conta Google: digita o e-mail, recebe um código de 6 dígitos
+e entra. O código vale 10 minutos (5 tentativas) e a sessão dura 12 horas. Quem entra por código **nunca vê vídeo interno**:
+interno continua só para quem entra com a conta Google @usadosbr.com.
+
+1. Abra a planilha **Materiais Usadosbr - Cadastro** → **Extensões → Apps Script**.
+2. No `Código.gs`, apague tudo e cole o conteúdo novo de `apps_script/Codigo.gs`. Salve (Ctrl+S).
+3. Escolha a função **configurar** e clique em **Executar**. O Google vai pedir uma autorização nova
+   (**enviar e-mail como você**): aceite. A função não mexe nas abas que já existem; ela só cria a
+   propriedade `SEGREDO_SESSAO`, que assina as sessões.
+4. **Implantar → Gerenciar implantações** → lápis → Versão: **Nova versão** → **Implantar**.
+   A URL `/exec` continua a mesma.
+5. Avise o Claude: ele publica a tela nova e testa.
+
+O e-mail com o código sai da sua conta (daniel.silva@usadosbr.com), com o nome "Materiais Usadosbr".
+Limite do Google: cerca de 1.500 e-mails por dia.
+
+---
+
 ## No dia a dia
 
 - **Novo vídeo:** nova linha na aba **Videos**. `passos` = um passo por linha dentro da célula (Ctrl+Enter quebra a linha).

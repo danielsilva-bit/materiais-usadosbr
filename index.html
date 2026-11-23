@@ -363,6 +363,30 @@
     border-radius: var(--radius); padding: 12px 14px; font-size: 14px; text-align: left;
   }
   .login-ajuda { margin-top: 28px; font-size: 13px; color: #8FA7BF; }
+  .login-ou { display: flex; align-items: center; gap: 12px; margin: 22px auto 14px; max-width: 300px; color: #8FA7BF; font-size: 13px; }
+  .login-ou::before, .login-ou::after { content: ""; flex: 1; height: 1px; background: #2B4D70; }
+  .btn-codigo {
+    width: 100%; max-width: 300px; border: 1px solid #2B4D70; background: transparent; color: #DCE7F2;
+    border-radius: 999px; padding: 10px 16px; cursor: pointer; font-size: 14px; line-height: 1.35;
+  }
+  .btn-codigo b { color: #fff; }
+  .btn-codigo:hover { background: #0E3860; }
+  .form-login { max-width: 300px; margin: 0 auto; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+  .form-login label { font-size: 13px; color: #B9CCE0; }
+  .form-login input {
+    width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid #2B4D70; background: #0E3860;
+    color: #fff; font: inherit; font-size: 16px;
+  }
+  .form-login input::placeholder { color: #6F8CAB; }
+  #cod-numero { font: 700 22px/1 Poppins, sans-serif; letter-spacing: 8px; text-align: center; }
+  .btn-login {
+    margin-top: 4px; border: 0; border-radius: 999px; padding: 11px 16px; cursor: pointer;
+    background: var(--verde); color: #04210F; font: 700 15px Poppins, sans-serif;
+  }
+  .btn-login:disabled { opacity: .6; cursor: default; }
+  .cod-aviso { margin: 0 0 4px !important; font-size: 14px; color: #DCE7F2 !important; }
+  .cod-links { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+  .link-simples { border: 0; background: none; color: #A9E34B; cursor: pointer; font-size: 13px; padding: 4px 0; text-decoration: underline; }
   .carregando { min-height: 60vh; display: grid; place-items: center; color: var(--muted); }
 </style>
 </head>
@@ -374,8 +398,29 @@
       <span class="marca-sub">Materiais</span>
     </div>
     <h1>Entre para ver os vídeos</h1>
-    <p>Use a sua conta Google autorizada.</p>
+    <p>Entre com a sua conta Google ou com um código no seu e-mail.</p>
     <div id="botao-google"></div>
+
+    <div class="login-ou" aria-hidden="true"><span>ou</span></div>
+    <button class="btn-codigo" type="button" id="abrir-codigo">Não tem conta Google? <b>Receber código por e-mail</b></button>
+
+    <form class="form-login" id="form-email" hidden novalidate>
+      <label for="cod-email">Seu e-mail</label>
+      <input id="cod-email" type="email" autocomplete="email" inputmode="email" placeholder="voce@empresa.com.br" required>
+      <button class="btn-login" type="submit">Enviar código</button>
+    </form>
+
+    <form class="form-login" id="form-codigo" hidden novalidate>
+      <p class="cod-aviso" id="cod-aviso"></p>
+      <label for="cod-numero">Código de 6 dígitos</label>
+      <input id="cod-numero" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required>
+      <button class="btn-login" type="submit">Entrar</button>
+      <div class="cod-links">
+        <button type="button" class="link-simples" id="cod-reenviar">Reenviar código</button>
+        <button type="button" class="link-simples" id="cod-trocar">Usar outro e-mail</button>
+      </div>
+    </form>
+
     <div class="login-erro" id="login-erro" role="alert" hidden></div>
     <p class="login-ajuda">Sem acesso? Peça a liberação do seu e-mail ao seu contato na Usadosbr.</p>
   </div>
@@ -756,9 +801,8 @@
   var tentativas = 0;
   function iniciarGoogle() {
     if (!window.google || !google.accounts || !google.accounts.id) {
-      if (++tentativas > 80) { // ~12 s
-        mostrar('login');
-        erroLogin('O login do Google não carregou. Desative bloqueadores para este site e recarregue a página.');
+      if (++tentativas > 80) { // ~12 s: o botão do Google não carregou; o código por e-mail continua funcionando
+        if (!tokenSalvo()) erroLogin('O botão do Google não carregou. Você pode entrar com o código por e-mail.');
         return;
       }
       return setTimeout(iniciarGoogle, 150);
@@ -774,8 +818,8 @@
     google.accounts.id.renderButton(document.getElementById('botao-google'), {
       theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'pt-BR', width: 300
     });
-    var t = tokenSalvo();
-    if (t) carregar(t); else { mostrar('login'); google.accounts.id.prompt(); }
+    // Já entrou (por Google ou por código)? O cofre confere; não depende do botão do Google.
+    if (!tokenSalvo()) google.accounts.id.prompt();
   }
 
   function carregar(token) {
@@ -793,8 +837,8 @@
           esquecerToken();
           mostrar('login');
           if (d.erro === 'sem_acesso') {
-            erroLogin('A conta <b>' + esc(d.email) + '</b> não tem acesso a estes materiais. ' +
-              'Se você tem outra conta Google autorizada, entre com ela.');
+            erroLogin('O e-mail <b>' + esc(d.email) + '</b> não tem acesso a estes materiais. ' +
+              'Se você tem outro e-mail liberado, entre com ele.');
             if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
           } else if (d.erro === 'login_expirado') {
             erroLogin('Sua sessão expirou. Entre de novo.');
@@ -819,7 +863,90 @@
     rota();
   }
 
+  // ---------- Código por e-mail (para quem não tem conta Google) ----------
+  var formEmail = document.getElementById('form-email');
+  var formCodigo = document.getElementById('form-codigo');
+  var abrirCodigo = document.getElementById('abrir-codigo');
+  var emailCodigo = '';
+
+  function postar(corpo) {
+    return fetch(CFG.APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify(corpo) }).then(function (r) { return r.json(); });
+  }
+  function ocupado(form, sim, texto) {
+    var b = form.querySelector('.btn-login');
+    if (!b.dataset.texto) b.dataset.texto = b.textContent;
+    b.disabled = sim; b.textContent = sim ? texto : b.dataset.texto;
+  }
+  function telaCodigo(passo) {
+    abrirCodigo.hidden = passo !== 'inicio';
+    formEmail.hidden = passo !== 'email';
+    formCodigo.hidden = passo !== 'codigo';
+  }
+  var ERROS_CODIGO = {
+    email_invalido: 'Confira o e-mail digitado.',
+    muitos_pedidos: 'Muitos pedidos de código seguidos. Espere 15 minutos e tente de novo.',
+    codigo_errado: 'Código incorreto. Confira e tente de novo.',
+    codigo_expirado: 'Código inválido ou vencido. Peça um novo código.',
+    muitas_tentativas: 'Muitas tentativas erradas. Peça um novo código.'
+  };
+  function erroCodigo(d) {
+    if (d && d.erro === 'sem_acesso') {
+      erroLogin('O e-mail <b>' + esc(d.email) + '</b> não tem acesso a estes materiais.');
+    } else {
+      erroLogin(ERROS_CODIGO[d && d.erro] || 'Não foi possível concluir agora. Tente de novo em instantes.');
+    }
+  }
+  function pedirCodigo() {
+    erroLogin('');
+    ocupado(formEmail, true, 'Enviando…');
+    return postar({ acao: 'pedir_codigo', email: emailCodigo })
+      .then(function (d) {
+        if (!d.ok) return erroCodigo(d);
+        document.getElementById('cod-aviso').innerHTML =
+          'Se <b>' + esc(emailCodigo) + '</b> estiver liberado, o código chega em instantes. Ele vale 10 minutos.';
+        telaCodigo('codigo');
+        var c = document.getElementById('cod-numero'); c.value = ''; c.focus();
+      })
+      .catch(function () { erroLogin('Não consegui falar com o servidor. Verifique a conexão e tente de novo.'); })
+      .then(function () { ocupado(formEmail, false); });
+  }
+
+  abrirCodigo.addEventListener('click', function () {
+    erroLogin(''); telaCodigo('email');
+    document.getElementById('cod-email').focus();
+  });
+  formEmail.addEventListener('submit', function (e) {
+    e.preventDefault();
+    emailCodigo = document.getElementById('cod-email').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailCodigo)) return erroLogin(ERROS_CODIGO.email_invalido);
+    pedirCodigo();
+  });
+  formCodigo.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var codigo = document.getElementById('cod-numero').value.replace(/\D/g, '');
+    if (codigo.length !== 6) return erroLogin('Digite os 6 dígitos do código.');
+    erroLogin('');
+    ocupado(formCodigo, true, 'Conferindo…');
+    postar({ acao: 'validar_codigo', email: emailCodigo, codigo: codigo })
+      .then(function (d) {
+        if (!d.ok) return erroCodigo(d);
+        try { sessionStorage.setItem(TOKEN_KEY, d.sessao); } catch (er) {}
+        telaCodigo('inicio');
+        carregar(d.sessao);
+      })
+      .catch(function () { erroLogin('Não consegui falar com o servidor. Verifique a conexão e tente de novo.'); })
+      .then(function () { ocupado(formCodigo, false); });
+  });
+  document.getElementById('cod-numero').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '').slice(0, 6);
+  });
+  document.getElementById('cod-reenviar').addEventListener('click', pedirCodigo);
+  document.getElementById('cod-trocar').addEventListener('click', function () {
+    erroLogin(''); telaCodigo('email'); document.getElementById('cod-email').focus();
+  });
+
   document.getElementById('sair').addEventListener('click', function () {
+    telaCodigo('inicio');
     esquecerToken();
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
     VIDEOS = [];
@@ -827,6 +954,8 @@
     mostrar('login');
   });
 
+  var salvo = tokenSalvo();
+  if (salvo) carregar(salvo); else mostrar('login');
   iniciarGoogle();
 })();
 </script>

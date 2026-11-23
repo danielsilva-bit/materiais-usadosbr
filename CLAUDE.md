@@ -21,6 +21,8 @@ Dono: Daniel (Usadosbr). Textos da página em português do Brasil.
 - Contas @usadosbr.com entram sempre e veem tudo. Outras contas só entram se estiverem na aba Autorizados
   e nunca recebem vídeos internos.
 - Apps Script implantado como "Executar como: Eu" e "Qualquer pessoa". Propriedade do script: CLIENT_ID.
+- Quem não tem conta Google entra com código por e-mail (só e-mails da aba Autorizados). Código: 6 dígitos, 10 min,
+  5 tentativas, 3 pedidos a cada 15 min. Sessão assinada (s1.…) de 12 h. Entrada por código nunca vê vídeo interno.
 
 ## Visual
 - Cores: azul-marinho #0B2D4E, verde #19C267, lima #A9E34B.
