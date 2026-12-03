@@ -839,7 +839,11 @@
           esquecerToken();
           mostrar('login');
           if (!ABERTO) sondarAberto();
-          if (d.erro === 'sem_acesso') {
+          if (d.erro === 'sem_acesso' && ABERTO) {
+            erroLogin('Só contas <b>@usadosbr.com</b> entram aqui. Os vídeos abertos você já vê sem login: ' +
+              'clique em Voltar aos vídeos.');
+            if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
+          } else if (d.erro === 'sem_acesso') {
             erroLogin('O e-mail <b>' + esc(d.email) + '</b> não tem acesso a estes materiais. ' +
               'Se você tem outro e-mail liberado, entre com ele.');
             if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
