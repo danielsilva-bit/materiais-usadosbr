@@ -83,3 +83,18 @@ Limite do Google: cerca de 1.500 e-mails por dia.
   mas quem já tiver o link de um vídeo consegue assistir direto no Drive.
 - Os links dos 4 vídeos atuais aparecem no histórico do repositório público (versão de antes do login).
   Por isso a Etapa 4 é importante para o vídeo interno.
+
+---
+
+## Atualização: link aberto (sem login para os vídeos abertos)
+
+Qualquer pessoa com o link vê os vídeos que **não** são internos, sem login e sem código.
+Os vídeos internos continuam só para quem entra com a conta Google @usadosbr.com (botão "Entrar · equipe" no topo).
+
+1. Abra a planilha **Materiais Usadosbr - Cadastro** → **Extensões → Apps Script**.
+2. No `Código.gs`, apague tudo e cole o conteúdo novo de `apps_script/Codigo.gs`. Salve (Ctrl+S).
+3. **Implantar → Gerenciar implantações** → lápis na implantação atual → **Versão: Nova versão** → **Implantar**.
+   (Não crie uma implantação nova: assim a URL `/exec` continua a mesma e o `config.js` não muda.)
+4. Abra o site e dê Ctrl+F5: ele deve abrir direto nos vídeos.
+
+Enquanto o passo 3 não for feito, o site continua pedindo login como antes.

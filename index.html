@@ -397,8 +397,8 @@
       <img src="assets/logo-usadosbr.png" alt="Usadosbr" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'marca-texto',innerHTML:'usados<span>br</span>'}))">
       <span class="marca-sub">Materiais</span>
     </div>
-    <h1>Entre para ver os vídeos</h1>
-    <p>Entre com a sua conta Google ou com um código no seu e-mail.</p>
+    <h1 id="login-titulo">Entre para ver os vídeos</h1>
+    <p id="login-texto">Entre com a sua conta Google ou com um código no seu e-mail.</p>
     <div id="botao-google"></div>
 
     <div class="login-ou" aria-hidden="true"><span>ou</span></div>
@@ -422,7 +422,8 @@
     </form>
 
     <div class="login-erro" id="login-erro" role="alert" hidden></div>
-    <p class="login-ajuda">Sem acesso? Peça a liberação do seu e-mail ao seu contato na Usadosbr.</p>
+    <p class="login-ajuda" id="login-ajuda">Sem acesso? Peça a liberação do seu e-mail ao seu contato na Usadosbr.</p>
+    <button type="button" class="link-simples" id="login-voltar" hidden>Voltar aos vídeos</button>
   </div>
 </section>
 
@@ -439,6 +440,7 @@
   <div class="usuario">
     <span id="usuario-email"></span>
     <button class="btn-sair" type="button" id="sair">Sair</button>
+    <button class="btn-sair" type="button" id="entrar" hidden>Entrar · equipe</button>
   </div>
 </header>
 
@@ -819,7 +821,7 @@
       theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'pt-BR', width: 300
     });
     // Já entrou (por Google ou por código)? O cofre confere; não depende do botão do Google.
-    if (!tokenSalvo()) google.accounts.id.prompt();
+    if (!tokenSalvo() && !ABERTO) google.accounts.id.prompt();
   }
 
   function carregar(token) {
@@ -836,6 +838,7 @@
         if (!d.ok) {
           esquecerToken();
           mostrar('login');
+          if (!ABERTO) sondarAberto();
           if (d.erro === 'sem_acesso') {
             erroLogin('O e-mail <b>' + esc(d.email) + '</b> não tem acesso a estes materiais. ' +
               'Se você tem outro e-mail liberado, entre com ele.');
@@ -858,10 +861,61 @@
   function iniciarApp(usuario, videos) {
     VIDEOS = videos;
     USUARIO = usuario || {};
-    document.getElementById('usuario-email').textContent = usuario.email;
+    var logado = !!USUARIO.email;
+    document.getElementById('usuario-email').textContent = USUARIO.email || '';
+    document.getElementById('sair').hidden = !logado;
+    document.getElementById('entrar').hidden = logado || !ABERTO;
     mostrar('app');
     rota();
   }
+
+  // ---------- Link aberto (sem login) ----------
+  // Qualquer pessoa vê os vídeos que não são internos. O login fica só para a equipe
+  // Usadosbr ver também os internos. Se o cofre ainda não tiver a acao "publicos",
+  // a página volta a pedir login como antes.
+  var ABERTO = false;
+  var PUBLICOS = null;
+  function modoAberto(sim) {
+    ABERTO = sim;
+    document.getElementById('login-voltar').hidden = !sim;
+    document.getElementById('login-titulo').textContent = sim ? 'Área da equipe Usadosbr' : 'Entre para ver os vídeos';
+    document.getElementById('login-texto').textContent = sim
+      ? 'Entre com a sua conta @usadosbr.com para ver também os vídeos de uso interno.'
+      : 'Entre com a sua conta Google ou com um código no seu e-mail.';
+    document.getElementById('login-ajuda').hidden = sim;
+    document.querySelector('.login-ou').hidden = sim;
+    if (sim) telaCodigo('nenhum'); else telaCodigo('inicio');
+  }
+  // Login falhou antes de saber se o link aberto existe: confere em segundo plano,
+  // para a tela de login ganhar o "Voltar aos vídeos".
+  function sondarAberto() {
+    postar({ acao: 'publicos' }).then(function (d) {
+      if (d.ok) { PUBLICOS = d.videos || []; modoAberto(true); }
+    }).catch(function () {});
+  }
+  function carregarPublico() {
+    mostrar('carregando');
+    if (!CFG.APPS_SCRIPT_URL) { mostrar('login'); return; }
+    postar({ acao: 'publicos' })
+      .then(function (d) {
+        if (!d.ok) { modoAberto(false); mostrar('login'); return; }
+        modoAberto(true);
+        PUBLICOS = d.videos || [];
+        iniciarApp(null, PUBLICOS);
+      })
+      .catch(function () {
+        modoAberto(false);
+        mostrar('login');
+        erroLogin('Não consegui falar com o servidor. Verifique a conexão e tente de novo.');
+      });
+  }
+  document.getElementById('entrar').addEventListener('click', function () {
+    erroLogin(''); mostrar('login');
+  });
+  document.getElementById('login-voltar').addEventListener('click', function () {
+    erroLogin('');
+    if (PUBLICOS) iniciarApp(null, PUBLICOS); else carregarPublico();
+  });
 
   // ---------- Código por e-mail (para quem não tem conta Google) ----------
   var formEmail = document.getElementById('form-email');
@@ -950,12 +1004,13 @@
     esquecerToken();
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
     VIDEOS = [];
+    USUARIO = {};
     app.innerHTML = '';
-    mostrar('login');
+    carregarPublico();
   });
 
   var salvo = tokenSalvo();
-  if (salvo) carregar(salvo); else mostrar('login');
+  if (salvo) carregar(salvo); else carregarPublico();
   iniciarGoogle();
 })();
 </script>

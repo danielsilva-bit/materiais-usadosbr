@@ -1,8 +1,9 @@
 /**
  * Materiais Usadosbr — "cofre" (Apps Script vinculado à planilha "Materiais Usadosbr - Cadastro").
  *
- * A página (GitHub Pages / Netlify) não tem nenhum vídeo dentro. Depois do login, ela pede a
- * lista para este script, que confere o e-mail e devolve só o que a pessoa pode ver:
+ * A página (GitHub Pages / Netlify) não tem nenhum vídeo dentro. Sem login, ela pede a lista
+ * aberta (acao "publicos": só vídeos não internos). Com login, ela pede a lista completa a este
+ * script, que confere o e-mail e devolve só o que a pessoa pode ver:
  *   - Contas Google @usadosbr.com: entram sempre e veem tudo, inclusive os vídeos internos.
  *   - Outras contas: só entram se estiverem na aba "Autorizados", e nunca recebem vídeos internos.
  *
@@ -46,6 +47,7 @@ function doGet() {
 function doPost(e) {
   try {
     const corpo = JSON.parse(e.postData.contents);
+    if (corpo.acao === 'publicos') return _json(_publicos());
     if (corpo.acao === 'videos') return _json(_videos(corpo.token));
     if (corpo.acao === 'pedir_codigo') return _json(_pedirCodigo(corpo.email));
     if (corpo.acao === 'validar_codigo') return _json(_validarCodigo(corpo.email, corpo.codigo));
@@ -57,6 +59,11 @@ function doPost(e) {
 }
 
 // ---------- Regras de acesso ----------
+
+/** Link aberto: qualquer pessoa recebe os vídeos que NÃO são internos, sem login. */
+function _publicos() {
+  return { ok: true, usuario: null, videos: _lerVideos().filter(v => !v.interno) };
+}
 
 function _videos(token) {
   const login = String(token || '').indexOf('s1.') === 0 ? _verificarSessao(token) : _verificarToken(token);

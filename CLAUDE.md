@@ -15,8 +15,11 @@ Dono: Daniel (Usadosbr). Textos da página em português do Brasil.
 - apps_script/Dados_iniciais.gs tem os links do Drive e fica fora do git (.gitignore). Nunca commitar links do Drive.
 - No dia a dia, vídeos e e-mails autorizados são editados na planilha "Materiais Usadosbr - Cadastro", não no código.
 
-## Login (Google)
-- A página não tem vídeos dentro. Depois do "Entrar com Google", ela manda o token ao Apps Script (cofre),
+## Link aberto + login da equipe
+- Link aberto: sem login, a página pede ao Apps Script (acao "publicos") os vídeos que não são internos.
+  Qualquer pessoa com o link vê esses vídeos. No topo fica o botão "Entrar · equipe".
+- Se o cofre não responder à acao "publicos" (versão antiga implantada), a página volta a exigir login.
+- Login: depois do "Entrar com Google", a página manda o token ao Apps Script (cofre),
   que confere o e-mail e devolve só a lista que a pessoa pode ver. Mesmo modelo do CRM Credicarro.
 - Contas @usadosbr.com entram sempre e veem tudo. Outras contas só entram se estiverem na aba Autorizados
   e nunca recebem vídeos internos.
