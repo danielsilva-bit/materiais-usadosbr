@@ -50,6 +50,7 @@ Dono: Daniel (Usadosbr). Textos da página em português do Brasil.
 - Ficam em assets/apresentacoes/<id>/01.jpg, 02.jpg... (slides exportados do PowerPoint em 1920x1080, JPG 85).
 - Cadastro no index.html: objeto APRESENTACOES (titulo, cat, slides) e um item { apresentacao: '<id>' } nos links da trilha.
 - Abrem pelo botão "Apresentar" ou pelo link #apresentacao-<id>: tela cheia, setas do teclado, deslizar no celular, Esc fecha.
+- Embaixo de cada slide aparecem os principais pontos (campo pontos: [título, [itens]] por slide). Em tela cheia, só o slide.
 - São abertas para todos (o repositório é público). Atual: egv (EGV Auto Service, 8 slides, com preços).
 
 ## Vídeos (Google Drive)

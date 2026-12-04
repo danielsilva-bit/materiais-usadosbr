@@ -316,8 +316,16 @@
   }
   .apres-btn:hover { background: #163552; }
   .apres-btn svg { width: 20px; height: 20px; }
-  .apres-palco { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px 12px; position: relative; }
-  .apres-palco img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 20px 60px -20px #000; user-select: none; cursor: pointer; }
+  .apres-palco { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 84px 14px; position: relative; }
+  .apres-palco img { flex: 0 1 auto; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 20px 60px -20px #000; user-select: none; cursor: pointer; }
+  .apres-pontos {
+    flex: 0 0 auto; width: min(100%, 1100px); background: #111C28; border: 1px solid #22384F; border-radius: 12px; padding: 12px 18px;
+  }
+  .apres-pontos h2 { margin: 0 0 6px; font: 700 15px Poppins, sans-serif; color: #FFD43B; }
+  .apres-pontos ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px 24px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  .apres-pontos li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.45; color: #DCE7F2; }
+  .apres-pontos li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: #FFD43B; }
+  .apres:fullscreen .apres-pontos { display: none; }
   .apres-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; padding: 0; }
   .apres-nav.ant { left: 20px; } .apres-nav.prox { right: 20px; }
   .apres-nav:disabled { opacity: .3; cursor: default; }
@@ -325,7 +333,7 @@
   .apres:fullscreen .apres-topo:hover, .apres:fullscreen .apres-topo:focus-within { opacity: 1; }
   .apres:fullscreen .apres-palco { padding: 0; }
   .apres:fullscreen .apres-palco img { border-radius: 0; box-shadow: none; }
-  @media (max-width: 599px) { .apres-nav { display: none; } .apres-btn .txt { display: none; } }
+  @media (max-width: 599px) { .apres-nav { display: none; } .apres-btn .txt { display: none; } .apres-palco { padding: 0 12px 12px; justify-content: flex-start; overflow-y: auto; } .apres-palco img { max-height: none; } }
   @media (prefers-reduced-motion: reduce) { .link-item { transition: none; } .link-item:hover { transform: none; } }
 
   /* Página da trilha */
@@ -504,7 +512,16 @@
   ];
   // Apresentações: slides exportados do PowerPoint em assets/apresentacoes/<id>/01.jpg, 02.jpg...
   var APRESENTACOES = {
-    egv: { titulo: 'Apresentação EGV Auto Service', cat: 'egv', slides: 8 }
+    egv: { titulo: 'Apresentação EGV Auto Service', cat: 'egv', slides: 8, pontos: [
+      ['Usadosbr · C6 Auto | EGV', ['Parceria Usadosbr e C6 Auto para corretoras e revendas EGV.']],
+      ['O que vamos ver', ['Jornada do corretor: do cadastro ao primeiro contato.', 'Ferramentas: app e versão desktop.', 'Condições comerciais: termo de aceite e investimento.']],
+      ['Como funciona', ['O GN cadastra o corretor pela landing page, sem etapas manuais.', 'Concluído o cadastro, login e senha são liberados automaticamente.', 'Com o acesso, o corretor baixa o app Tudo em 1 (Android e iOS).', 'No desktop, sobe a base via CSV e o sistema identifica quem já tem crédito aprovado.']],
+      ['Cadastro na LP em 5 passos', ['Acesso: vendas.usadosbr.com.', 'Revenda e produto, dados, responsável, GN/Corban e revisão.', 'O GN confere tudo antes de enviar.', 'Login e senha liberados automaticamente.']],
+      ['App Tudo em 1', ['Download imediato: com login e senha, o corretor já começa a operar.', 'Disponível para Android e iOS.', 'Navegação simples, como o WhatsApp, com tudo em um só lugar.']],
+      ['Versão Desktop', ['Upload da própria base de clientes via CSV.', 'Análise de crédito de toda a base de uma só vez.', 'Clientes com crédito aprovado ficam identificados para abordagem imediata.']],
+      ['Termo de aceite e investimento', ['Período inicial de 3 meses: R$ 5,00/mês (total de R$ 15,00).', 'Depois: R$ 299,00/mês para continuar no Auto Service.', 'Opcional: R$ 799,00/mês no Full, o produto completo.', 'Sem obrigação de permanência: a revenda decide se continua.']],
+      ['Vamos juntos?', ['Dúvidas e próximos passos com o seu GN.']]
+    ] }
   };
   function trilha(cat) { return TRILHAS.filter(function (t) { return t.cat === cat; })[0]; }
 
@@ -825,6 +842,7 @@
       '<div class="apres-palco">' +
         '<button class="apres-btn apres-nav ant" type="button" data-acao="ant" aria-label="Slide anterior">' + SETA_E + '</button>' +
         '<img alt="">' +
+        '<section class="apres-pontos" aria-live="polite" hidden></section>' +
         '<button class="apres-btn apres-nav prox" type="button" data-acao="prox" aria-label="Próximo slide">' + SETA_D + '</button></div>';
     document.body.appendChild(el);
     document.body.style.overflow = 'hidden';
@@ -861,6 +879,13 @@
     apres.img.src = slideSrc(apres.id, n);
     apres.img.alt = apres.a.titulo + ', slide ' + n + ' de ' + apres.a.slides;
     apres.conta.textContent = n + ' / ' + apres.a.slides;
+    var pontos = apres.el.querySelector('.apres-pontos');
+    var pt = apres.a.pontos && apres.a.pontos[n - 1];
+    pontos.hidden = !pt;
+    if (pt) {
+      pontos.innerHTML = '<h2>' + esc(pt[0]) + '</h2><ul>' +
+        pt[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    }
     apres.el.querySelector('.ant').disabled = n === 1;
     apres.el.querySelector('.prox').disabled = n === apres.a.slides;
     if (n < apres.a.slides) new Image().src = slideSrc(apres.id, n + 1); // pré-carrega o próximo
