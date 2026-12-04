@@ -58,7 +58,7 @@ Dono: Daniel (Usadosbr). Textos da página em português do Brasil.
 
 ## Perguntas frequentes
 - Objeto FAQ no index.html, por trilha: [pergunta, resposta]. Aparece no fim da página da trilha, em perguntas que abrem e fecham.
-- Na resposta, links no formato [texto](#id-do-video) ou [texto](https://...). Atual: só EGV (11 perguntas, baseadas na apresentação).
+- Na resposta, links no formato [texto](#id-do-video) ou [texto](https://...). Atual: EGV (11 perguntas, baseadas na apresentação) e Lojas (7 perguntas).
 
 ## Vídeos (Google Drive)
 - Cada vídeo fica no Drive com compartilhamento "Qualquer pessoa com o link" (Leitor).

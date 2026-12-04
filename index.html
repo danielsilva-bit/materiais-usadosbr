@@ -557,6 +557,22 @@
        'Não. Ao final do período inicial, a revenda decide livremente: continuar no Auto Service, migrar para o Full ou encerrar o uso, sem compromisso.'],
       ['Com quem eu falo se tiver dúvida?',
        'Com o seu GN, que acompanha o seu cadastro e os próximos passos.']
+    ],
+    lojas: [
+      ['Como eu acesso o CRM Tudo em 1?',
+       'Em [crm.tudoem1.app](https://crm.tudoem1.app/), com o e-mail e a senha que o time de CS da Usadosbr enviou para a loja. Também dá para usar o app Tudo em 1, para Android e iOS.'],
+      ['Por onde eu começo?',
+       'Entre no CRM com o seu acesso e siga os vídeos desta trilha: primeiro [como subir a base no Simulador](#subir-base-simulador), depois [como extrair o relatório de pré-aprovados](#relatorio-pre-aprovados).'],
+      ['Qual arquivo eu uso para subir a base de clientes?',
+       'Baixe a Planilha modelo (CSV) no topo desta página e preencha uma linha por cliente. Não mude os nomes das colunas. Sem o CPF do cliente, não tem como fazer a análise de crédito.'],
+      ['Como eu envio a base para a pré-aprovação?',
+       'Pelo Simulador de pré-aprovação: abra a opção de envio de base, selecione o arquivo e acompanhe o processamento até o fim. O [vídeo](#subir-base-simulador) mostra o passo a passo.'],
+      ['Como vejo quais clientes foram pré-aprovados?',
+       'Na área de relatórios, escolha o relatório de pré-aprovados, defina os filtros e baixe o arquivo. Veja o [vídeo do relatório](#relatorio-pre-aprovados).'],
+      ['O que é o Painel Revenda?',
+       'É o painel da sua revenda na Usadosbr, em [console.usadosbr.com](https://console.usadosbr.com/painel-revenda).'],
+      ['Esqueci a senha ou o login não funciona. E agora?',
+       'Fale com o seu contato no CS da Usadosbr, que confere o acesso e redefine a senha.']
     ]
   };
 
@@ -777,7 +793,7 @@
     var lista = FAQ[cat];
     if (!lista || !lista.length) return '';
     return '<section class="faq" aria-labelledby="faq-t">' +
-      '<h2 class="secao-titulo" id="faq-t">Perguntas frequentes<span>dúvidas comuns sobre o ' + esc(trilha(cat).nome) + '</span></h2>' +
+      '<h2 class="secao-titulo" id="faq-t">Perguntas frequentes<span>dúvidas comuns · Tudo em 1 ' + esc(trilha(cat).nome) + '</span></h2>' +
       '<div class="faq-lista">' + lista.map(function (q) {
         return '<details><summary>' + esc(q[0]) + '</summary><div class="faq-resposta"><p>' + textoComLinks(q[1]) + '</p></div></details>';
       }).join('') + '</div></section>';
