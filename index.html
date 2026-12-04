@@ -144,6 +144,27 @@
   }
   .card.num .tag-interno { left: 46px; top: 12px; }
   .info { display: flex; gap: 12px; padding-top: 10px; }
+
+  /* FAQ da trilha (perguntas que abrem e fecham) */
+  .faq { margin-top: 36px; max-width: 900px; }
+  .faq-lista { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+  .faq details { border-top: 1px solid var(--border); }
+  .faq details:first-child { border-top: 0; }
+  .faq summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    font: 600 15px/1.35 Poppins, sans-serif;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: ""; margin-left: auto; flex-shrink: 0; width: 9px; height: 9px; border: solid var(--muted);
+    border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform .2s;
+  }
+  .faq details[open] summary::after { transform: rotate(-135deg); }
+  .faq summary:hover { color: var(--cor-egv); }
+  .faq-resposta { padding: 0 16px 14px; color: var(--muted); line-height: 1.55; }
+  .faq-resposta p { margin: 0 0 6px; }
+  .faq-resposta a { color: var(--cor-egv); }
+  @media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
   .avatar {
     width: 36px; height: 36px; border-radius: 50%; background: var(--navy); flex-shrink: 0;
     display: grid; place-items: center; overflow: hidden; color: var(--lima);
@@ -511,6 +532,34 @@
       { titulo: 'Cadastro de corretoras', sub: 'vendas.usadosbr.com', href: 'https://vendas.usadosbr.com/', ilustra: 'credito' }
     ], ordem: true }
   ];
+  // Perguntas frequentes por trilha: [pergunta, resposta]. A resposta aceita links no formato [texto](#hash ou https://...).
+  var FAQ = {
+    egv: [
+      ['O que é o EGV Auto Service?',
+       'É a parceria da Usadosbr com a C6 Auto. O corretor usa o Tudo em 1 (app e versão desktop) para trabalhar a própria base de clientes e encontrar quem já tem crédito aprovado.'],
+      ['Por onde eu começo?',
+       'Siga os materiais da trilha "Comece por aqui" na ordem. O primeiro é a [apresentação](#apresentacao-egv), que explica o produto em 8 slides.'],
+      ['Como o corretor é cadastrado?',
+       'O GN faz o cadastro pela landing page [vendas.usadosbr.com](https://vendas.usadosbr.com/), em 5 passos: revenda e produto, dados, responsável, GN/Corban e revisão. O GN confere tudo antes de enviar.'],
+      ['Quando recebo o login e a senha?',
+       'Automaticamente, assim que o cadastro é concluído. Não tem etapa manual.'],
+      ['Onde eu uso o sistema?',
+       'No app Tudo em 1, para Android e iOS, e na versão desktop, que é onde você sobe a base e roda a análise de crédito.'],
+      ['Como subo a minha base de clientes?',
+       'Na versão desktop, pelo upload de um arquivo CSV. Baixe a Planilha modelo no topo desta página, preencha e siga o [vídeo de como subir a base](#subir-base-crm).'],
+      ['Como sei quem tem crédito aprovado?',
+       'Depois do upload, o sistema analisa o crédito de toda a base de uma vez. Quem tem crédito aprovado fica identificado para você chamar na hora. Veja também o [vídeo do relatório de pré-aprovados](#relatorio-pre-aprovados).'],
+      ['Quanto custa?',
+       'Período inicial de 3 meses: R$ 5,00 por mês (R$ 15,00 no total). Depois, R$ 299,00 por mês para continuar no Auto Service. Se preferir, a revenda pode migrar para o Full, o produto completo, por R$ 799,00 por mês.'],
+      ['Por que pagar R$ 5,00 no começo?',
+       'É um valor simbólico, necessário para validar o checkout e liberar o termo de autorização de uso do produto.'],
+      ['Tem fidelidade ou multa para sair?',
+       'Não. Ao final do período inicial, a revenda decide livremente: continuar no Auto Service, migrar para o Full ou encerrar o uso, sem compromisso.'],
+      ['Com quem eu falo se tiver dúvida?',
+       'Com o seu GN, que acompanha o seu cadastro e os próximos passos.']
+    ]
+  };
+
   // Apresentações: slides exportados do PowerPoint em assets/apresentacoes/<id>/01.jpg, 02.jpg...
   var APRESENTACOES = {
     egv: { titulo: 'Apresentação EGV Auto Service', cat: 'egv', slides: 8,
@@ -652,7 +701,8 @@
         '<h1><small>Tudo em 1</small>' + esc(t.nome) + '</h1></div>' +
       linksTrilha(cat, 'links-topo') +
       seletorVisao() +
-      secoesTrilha(daTrilha(cat), t.ordem);
+      secoesTrilha(daTrilha(cat), t.ordem) +
+      faqTrilha(cat);
     topo();
   }
 
@@ -715,6 +765,24 @@
 
   // Dentro da trilha: "Para todos" e "Interno · Usadosbr".
   // Quem é de fora nunca recebe vídeo interno, então vê uma lista só, sem títulos.
+  // Texto da resposta: escapa tudo e só depois transforma [texto](link) em link
+  function textoComLinks(t) {
+    return esc(t).replace(/\[([^\]]+)\]\(((?:#|https:\/\/)[^)\s]+)\)/g, function (m, txt, href) {
+      var fora = href.charAt(0) !== '#';
+      return '<a href="' + href + '"' + (fora ? ' target="_blank" rel="noopener"' : '') + '>' + txt + '</a>';
+    });
+  }
+
+  function faqTrilha(cat) {
+    var lista = FAQ[cat];
+    if (!lista || !lista.length) return '';
+    return '<section class="faq" aria-labelledby="faq-t">' +
+      '<h2 class="secao-titulo" id="faq-t">Perguntas frequentes<span>dúvidas comuns sobre o ' + esc(trilha(cat).nome) + '</span></h2>' +
+      '<div class="faq-lista">' + lista.map(function (q) {
+        return '<details><summary>' + esc(q[0]) + '</summary><div class="faq-resposta"><p>' + textoComLinks(q[1]) + '</p></div></details>';
+      }).join('') + '</div></section>';
+  }
+
   function secoesTrilha(lista, ordem) {
     if (ordem) {
       var vis = lista.filter(function (v) {

@@ -56,6 +56,10 @@ Dono: Daniel (Usadosbr). Textos da página em português do Brasil.
 - Embaixo de cada slide aparecem os principais pontos (campo pontos: [título, [itens]] por slide). Em tela cheia, só o slide.
 - São abertas para todos (o repositório é público). Atual: egv (EGV Auto Service, 8 slides, com preços).
 
+## Perguntas frequentes
+- Objeto FAQ no index.html, por trilha: [pergunta, resposta]. Aparece no fim da página da trilha, em perguntas que abrem e fecham.
+- Na resposta, links no formato [texto](#id-do-video) ou [texto](https://...). Atual: só EGV (11 perguntas, baseadas na apresentação).
+
 ## Vídeos (Google Drive)
 - Cada vídeo fica no Drive com compartilhamento "Qualquer pessoa com o link" (Leitor).
 - Na planilha o Daniel cola o link inteiro; a página extrai o ID.
