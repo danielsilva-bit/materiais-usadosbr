@@ -318,13 +318,9 @@
   .apres-btn svg { width: 20px; height: 20px; }
   .apres-palco { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 84px 14px; position: relative; }
   .apres-palco img { flex: 0 1 auto; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 20px 60px -20px #000; user-select: none; cursor: pointer; }
-  .apres-pontos {
-    flex: 0 0 auto; width: min(100%, 1100px); background: #111C28; border: 1px solid #22384F; border-radius: 12px; padding: 12px 18px;
-  }
-  .apres-pontos h2 { margin: 0 0 6px; font: 700 15px Poppins, sans-serif; color: #FFD43B; }
-  .apres-pontos ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px 24px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
-  .apres-pontos li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.45; color: #DCE7F2; }
-  .apres-pontos li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: #FFD43B; }
+  /* Pontos do slide: mesmo card do "Neste vídeo" (classes caixa + passos) */
+  .apres-pontos { flex: 0 0 auto; width: min(100%, 1100px); margin-top: 0; color: var(--text); text-align: left; }
+  .apres-pontos .passos li { padding: 7px 0; }
   .apres:fullscreen .apres-pontos { display: none; }
   .apres-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; padding: 0; }
   .apres-nav.ant { left: 20px; } .apres-nav.prox { right: 20px; }
@@ -842,7 +838,7 @@
       '<div class="apres-palco">' +
         '<button class="apres-btn apres-nav ant" type="button" data-acao="ant" aria-label="Slide anterior">' + SETA_E + '</button>' +
         '<img alt="">' +
-        '<section class="apres-pontos" aria-live="polite" hidden></section>' +
+        '<section class="caixa apres-pontos" aria-live="polite" hidden></section>' +
         '<button class="apres-btn apres-nav prox" type="button" data-acao="prox" aria-label="Próximo slide">' + SETA_D + '</button></div>';
     document.body.appendChild(el);
     document.body.style.overflow = 'hidden';
@@ -883,8 +879,8 @@
     var pt = apres.a.pontos && apres.a.pontos[n - 1];
     pontos.hidden = !pt;
     if (pt) {
-      pontos.innerHTML = '<h2>' + esc(pt[0]) + '</h2><ul>' +
-        pt[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+      pontos.innerHTML = '<h2>Neste slide · ' + esc(pt[0]) + '</h2><ol class="passos">' +
+        pt[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
     }
     apres.el.querySelector('.ant').disabled = n === 1;
     apres.el.querySelector('.prox').disabled = n === apres.a.slides;
