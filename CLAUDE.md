@@ -48,8 +48,11 @@ Dono: Daniel (Usadosbr). Textos da página em português do Brasil.
 
 ## Apresentações
 - Ficam em assets/apresentacoes/<id>/01.jpg, 02.jpg... (slides exportados do PowerPoint em 1920x1080, JPG 85).
-- Cadastro no index.html: objeto APRESENTACOES (titulo, cat, slides) e um item { apresentacao: '<id>' } nos links da trilha.
-- Abrem pelo botão "Apresentar" ou pelo link #apresentacao-<id>: tela cheia, setas do teclado, deslizar no celular, Esc fecha.
+- Cadastro no index.html: objeto APRESENTACOES (titulo, cat, slides, descricao, pontos).
+- Aparecem como material igual aos vídeos (card com a capa = slide 1 e "N slides"), sempre no começo da trilha,
+  e também na busca. Abrem pelo card ou pelo link #apresentacao-<id>: tela cheia, setas, deslizar no celular, Esc fecha.
+- Trilha EGV é "em ordem" (ordem: true em TRILHAS): seção "Comece por aqui", uma lista só com os materiais numerados
+  (apresentação primeiro, depois os vídeos na ordem da aba Videos), sem separar Para todos / Interno.
 - Embaixo de cada slide aparecem os principais pontos (campo pontos: [título, [itens]] por slide). Em tela cheia, só o slide.
 - São abertas para todos (o repositório é público). Atual: egv (EGV Auto Service, 8 slides, com preços).
 

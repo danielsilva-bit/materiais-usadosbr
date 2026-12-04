@@ -137,6 +137,12 @@
     position: absolute; left: 8px; top: 8px; background: #FFB020; color: #3A2400;
     font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
   }
+  .passo-num {
+    position: absolute; left: 8px; top: 8px; z-index: 1; width: 30px; height: 30px; border-radius: 50%;
+    background: #fff; color: var(--navy); display: grid; place-items: center; font: 700 15px Poppins, sans-serif;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .card.num .tag-interno { left: 46px; top: 12px; }
   .info { display: flex; gap: 12px; padding-top: 10px; }
   .avatar {
     width: 36px; height: 36px; border-radius: 50%; background: var(--navy); flex-shrink: 0;
@@ -502,13 +508,14 @@
     ] },
     { cat: 'egv', nome: 'EGV', links: [
       { titulo: 'Planilha modelo', sub: 'Importação de leads · CSV', href: 'assets/modelo-importacao-leads.csv', baixar: true },
-      { titulo: 'Cadastro de corretoras', sub: 'vendas.usadosbr.com', href: 'https://vendas.usadosbr.com/', ilustra: 'credito' },
-      { titulo: 'Apresentação EGV Auto Service', sub: '8 slides · C6 Auto | EGV', apresentacao: 'egv' }
-    ] }
+      { titulo: 'Cadastro de corretoras', sub: 'vendas.usadosbr.com', href: 'https://vendas.usadosbr.com/', ilustra: 'credito' }
+    ], ordem: true }
   ];
   // Apresentações: slides exportados do PowerPoint em assets/apresentacoes/<id>/01.jpg, 02.jpg...
   var APRESENTACOES = {
-    egv: { titulo: 'Apresentação EGV Auto Service', cat: 'egv', slides: 8, pontos: [
+    egv: { titulo: 'Apresentação EGV Auto Service', cat: 'egv', slides: 8,
+      descricao: 'Comece por aqui: o que é o EGV Auto Service, a jornada do corretor, as ferramentas e as condições comerciais.',
+      pontos: [
       ['Usadosbr · C6 Auto | EGV', ['Parceria Usadosbr e C6 Auto para corretoras e revendas EGV.']],
       ['O que vamos ver', ['Jornada do corretor: do cadastro ao primeiro contato.', 'Ferramentas: app e versão desktop.', 'Condições comerciais: termo de aceite e investimento.']],
       ['Como funciona', ['O GN cadastra o corretor pela landing page, sem etapas manuais.', 'Concluído o cadastro, login e senha são liberados automaticamente.', 'Com o acesso, o corretor baixa o app Tudo em 1 (Android e iOS).', 'No desktop, sobe a base via CSV e o sistema identifica quem já tem crédito aprovado.']],
@@ -544,12 +551,13 @@
     return '<div class="capa" aria-hidden="true"><small>Usadosbr</small><strong>' + esc(v.titulo) + '</strong></div>';
   }
 
-  function thumb(v) {
+  function thumb(v, n) {
     var id = driveId(v.drive);
-    var img = id
+    var img = v.capa ? '<img src="' + esc(v.capa) + '" alt="" loading="lazy">' : id
       ? '<img src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w640" alt="" loading="lazy" onerror="this.outerHTML=this.parentNode.dataset.capa">'
       : capa(v);
     return '<div class="thumb ' + corClasse(v) + '" data-capa="' + esc(capa(v)) + '">' + img +
+      (n ? '<span class="passo-num" aria-label="Passo ' + n + '">' + n + '</span>' : '') +
       (v.interno ? '<span class="tag-interno">Uso interno</span>' : '') +
       '<span class="duracao">' + esc(v.duracao) + '</span></div>';
   }
@@ -563,17 +571,26 @@
   }
 
   function rotulos(v) {
-    return (v.categoria || []).map(function (c) { return ROTULO[c] || c; }).join(' · ');
+    return (v.tipo ? [v.tipo] : []).concat((v.categoria || []).map(function (c) { return ROTULO[c] || c; })).join(' · ');
+  }
+
+  function apresentacoesComoMaterial() {
+    return Object.keys(APRESENTACOES).map(function (k) {
+      var a = APRESENTACOES[k];
+      return { id: 'apresentacao-' + k, titulo: a.titulo, descricao: a.descricao || '', categoria: [a.cat],
+        duracao: a.slides + ' slides', capa: slideSrc(k, 1), tipo: 'Apresentação',
+        passos: (a.pontos || []).reduce(function (t, p) { return t.concat(p[0], p[1]); }, []) };
+    });
   }
 
   function daTrilha(cat) {
-    return VIDEOS.filter(function (v) { return (v.categoria || []).indexOf(cat) >= 0; });
+    return apresentacoesComoMaterial().concat(VIDEOS).filter(function (v) { return (v.categoria || []).indexOf(cat) >= 0; });
   }
 
-  function grade(lista) {
+  function grade(lista, numerada) {
     if (!lista.length) return '<p class="vazio">Nenhum vídeo encontrado.</p>';
-    return '<div class="grade">' + lista.map(function (v) {
-      return '<a class="card" href="#' + esc(v.id) + '">' + thumb(v) +
+    return '<div class="grade">' + lista.map(function (v, i) {
+      return '<a class="card' + (numerada ? ' num' : '') + '" href="#' + esc(v.id) + '">' + thumb(v, numerada ? i + 1 : 0) +
         '<div class="info"><div class="avatar" aria-hidden="true">U</div><div>' +
         '<h3>' + esc(v.titulo) + '</h3>' +
         '<div class="canal">Usadosbr<span class="rot">' + esc(rotulos(v)) + '</span></div>' +
@@ -635,7 +652,7 @@
         '<h1><small>Tudo em 1</small>' + esc(t.nome) + '</h1></div>' +
       linksTrilha(cat, 'links-topo') +
       seletorVisao() +
-      secoesTrilha(daTrilha(cat));
+      secoesTrilha(daTrilha(cat), t.ordem);
     topo();
   }
 
@@ -698,7 +715,17 @@
 
   // Dentro da trilha: "Para todos" e "Interno · Usadosbr".
   // Quem é de fora nunca recebe vídeo interno, então vê uma lista só, sem títulos.
-  function secoesTrilha(lista) {
+  function secoesTrilha(lista, ordem) {
+    if (ordem) {
+      var vis = lista.filter(function (v) {
+        if (USUARIO.interno && estado.visao === 'abertos') return !v.interno;
+        if (USUARIO.interno && estado.visao === 'internos') return v.interno;
+        return true;
+      });
+      return '<section class="secao" aria-labelledby="sec-ordem">' +
+        '<h2 class="secao-titulo" id="sec-ordem">Comece por aqui<span>siga os materiais na ordem</span></h2>' +
+        grade(vis, true) + '</section>';
+    }
     var abertos = lista.filter(function (v) { return !v.interno; });
     var internos = lista.filter(function (v) { return v.interno; });
     if (USUARIO.interno && estado.visao === 'abertos') return grade(abertos);
@@ -739,7 +766,7 @@
   // Resultado da busca: procura em todas as trilhas
   function renderBusca() {
     var b = normal(estado.busca);
-    var lista = VIDEOS.filter(function (v) {
+    var lista = apresentacoesComoMaterial().concat(VIDEOS).filter(function (v) {
       if (USUARIO.interno && estado.visao === 'abertos' && v.interno) return false;
       if (USUARIO.interno && estado.visao === 'internos' && !v.interno) return false;
       return normal(v.titulo + ' ' + v.descricao + ' ' + (v.passos || []).join(' ')).indexOf(b) >= 0;
