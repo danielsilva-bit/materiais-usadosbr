@@ -46,6 +46,12 @@ Dono: Daniel (Usadosbr). Textos da página em português do Brasil.
 - Ao clicar: tela de assistir com o player grande, título, descrição, "Neste vídeo" (passos numerados), botão "Copiar link do vídeo" e a coluna "Mais vídeos".
 - Cada vídeo tem link próprio por hash (ex.: #relatorio-pre-aprovados).
 
+## Apresentações
+- Ficam em assets/apresentacoes/<id>/01.jpg, 02.jpg... (slides exportados do PowerPoint em 1920x1080, JPG 85).
+- Cadastro no index.html: objeto APRESENTACOES (titulo, cat, slides) e um item { apresentacao: '<id>' } nos links da trilha.
+- Abrem pelo botão "Apresentar" ou pelo link #apresentacao-<id>: tela cheia, setas do teclado, deslizar no celular, Esc fecha.
+- São abertas para todos (o repositório é público). Atual: egv (EGV Auto Service, 8 slides, com preços).
+
 ## Vídeos (Google Drive)
 - Cada vídeo fica no Drive com compartilhamento "Qualquer pessoa com o link" (Leitor).
 - Na planilha o Daniel cola o link inteiro; a página extrai o ID.

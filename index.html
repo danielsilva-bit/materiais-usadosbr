@@ -303,6 +303,29 @@
   @media (prefers-reduced-motion: reduce) { .link-revenda .carro { transition: none; } .link-revenda:hover .carro { transform: none; } }
   .links-video .links-lista { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
   .links-video .link-item { background: var(--bg); }
+  .link-apresentar { margin-left: auto; flex-shrink: 0; padding: 6px 12px; border-radius: 999px; background: var(--cor-egv); color: #fff; font: 700 13px Poppins, sans-serif; }
+
+  /* Apresentação em tela cheia */
+  .apres { position: fixed; inset: 0; z-index: 50; background: #0A0F16; color: #fff; display: flex; flex-direction: column; }
+  .apres-topo { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+  .apres-topo strong { font: 600 15px Poppins, sans-serif; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .apres-conta { font-size: 14px; color: #B9CCE0; white-space: nowrap; }
+  .apres-btn {
+    border: 1px solid #2B4D70; background: #0E2236; color: #fff; border-radius: 999px; height: 40px; min-width: 40px;
+    padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: 600 14px 'Nunito Sans', sans-serif;
+  }
+  .apres-btn:hover { background: #163552; }
+  .apres-btn svg { width: 20px; height: 20px; }
+  .apres-palco { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px 12px; position: relative; }
+  .apres-palco img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; box-shadow: 0 20px 60px -20px #000; user-select: none; cursor: pointer; }
+  .apres-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; padding: 0; }
+  .apres-nav.ant { left: 20px; } .apres-nav.prox { right: 20px; }
+  .apres-nav:disabled { opacity: .3; cursor: default; }
+  .apres:fullscreen .apres-topo { position: absolute; top: 0; left: 0; right: 0; z-index: 1; opacity: 0; transition: opacity .2s; background: linear-gradient(#000a, transparent); }
+  .apres:fullscreen .apres-topo:hover, .apres:fullscreen .apres-topo:focus-within { opacity: 1; }
+  .apres:fullscreen .apres-palco { padding: 0; }
+  .apres:fullscreen .apres-palco img { border-radius: 0; box-shadow: none; }
+  @media (max-width: 599px) { .apres-nav { display: none; } .apres-btn .txt { display: none; } }
   @media (prefers-reduced-motion: reduce) { .link-item { transition: none; } .link-item:hover { transform: none; } }
 
   /* Página da trilha */
@@ -475,9 +498,14 @@
     ] },
     { cat: 'egv', nome: 'EGV', links: [
       { titulo: 'Planilha modelo', sub: 'Importação de leads · CSV', href: 'assets/modelo-importacao-leads.csv', baixar: true },
-      { titulo: 'Cadastro de corretoras', sub: 'vendas.usadosbr.com', href: 'https://vendas.usadosbr.com/', ilustra: 'credito' }
+      { titulo: 'Cadastro de corretoras', sub: 'vendas.usadosbr.com', href: 'https://vendas.usadosbr.com/', ilustra: 'credito' },
+      { titulo: 'Apresentação EGV Auto Service', sub: '8 slides · C6 Auto | EGV', apresentacao: 'egv' }
     ] }
   ];
+  // Apresentações: slides exportados do PowerPoint em assets/apresentacoes/<id>/01.jpg, 02.jpg...
+  var APRESENTACOES = {
+    egv: { titulo: 'Apresentação EGV Auto Service', cat: 'egv', slides: 8 }
+  };
   function trilha(cat) { return TRILHAS.filter(function (t) { return t.cat === cat; })[0]; }
 
   function esc(s) {
@@ -603,6 +631,10 @@
   var ICONE_BAIXAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
   var ICONE_ABRIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 
+  // Apresentação: tela de projeção com o botão de play
+  var ICONE_APRESENTACAO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="M10.5 8.2v4.6l3.8-2.3z" fill="currentColor"/></svg>';
+
   // Crédito: moeda com cifrão, em traço (mesmo estilo dos outros ícones)
   var ICONE_CREDITO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M14.8 9.2c-.3-1-1.4-1.7-2.8-1.7-1.6 0-2.8.9-2.8 2.1 0 2.9 5.6 1.6 5.6 4.6 0 1.3-1.2 2.3-2.8 2.3-1.5 0-2.6-.7-2.9-1.8"/></svg>';
@@ -627,6 +659,12 @@
     var t = trilha(cat);
     if (!t || !t.links || !t.links.length) return '';
     var itens = t.links.map(function (l) {
+      if (l.apresentacao) {
+        return '<a class="link-item t-' + cat + '" href="#apresentacao-' + esc(l.apresentacao) + '">' +
+          '<span class="link-icone" aria-hidden="true">' + ICONE_APRESENTACAO + '</span>' +
+          '<span class="link-texto"><strong>' + esc(l.titulo) + '</strong><span>' + esc(l.sub) + '</span></span>' +
+          '<span class="link-apresentar" aria-hidden="true">Apresentar</span></a>';
+      }
       var attrs = l.baixar
         ? ' download="' + esc(nomeArquivo(l.href)) + '"'
         : ' target="_blank" rel="noopener"';
@@ -756,12 +794,106 @@
   // Rotas: "" = início, #egv / #lojas = trilha, #id-do-video = assistir
   function rota() {
     var h = decodeURIComponent(location.hash.slice(1));
+    fecharApresentacao();
     if (trilha(h)) return renderTrilha(h);
+    var idAp = h.indexOf('apresentacao-') === 0 ? h.slice(13) : '';
+    if (APRESENTACOES[idAp]) { renderTrilha(APRESENTACOES[idAp].cat); return abrirApresentacao(idAp); }
     var v = h && VIDEOS.find(function (x) { return x.id === h; });
     if (v) return renderAssistir(v);
     estado.cat = '';
     renderInicio();
   }
+
+  // ---------- Apresentação (tela cheia, setas do teclado, deslizar no celular) ----------
+  var SETA_E = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+  var SETA_D = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+  var ICONE_TELA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  var ICONE_FECHAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var apres = null;
+
+  function slideSrc(id, n) { return 'assets/apresentacoes/' + id + '/' + (n < 10 ? '0' : '') + n + '.jpg'; }
+
+  function abrirApresentacao(id) {
+    var a = APRESENTACOES[id];
+    var el = document.createElement('div');
+    el.className = 'apres';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', a.titulo);
+    el.innerHTML =
+      '<div class="apres-topo"><strong>' + esc(a.titulo) + '</strong><span class="apres-conta" aria-live="polite"></span>' +
+        '<button class="apres-btn" type="button" data-acao="tela" aria-label="Tela cheia">' + ICONE_TELA + '<span class="txt">Tela cheia</span></button>' +
+        '<button class="apres-btn" type="button" data-acao="fechar" aria-label="Fechar apresentação">' + ICONE_FECHAR + '</button></div>' +
+      '<div class="apres-palco">' +
+        '<button class="apres-btn apres-nav ant" type="button" data-acao="ant" aria-label="Slide anterior">' + SETA_E + '</button>' +
+        '<img alt="">' +
+        '<button class="apres-btn apres-nav prox" type="button" data-acao="prox" aria-label="Próximo slide">' + SETA_D + '</button></div>';
+    document.body.appendChild(el);
+    document.body.style.overflow = 'hidden';
+    apres = { id: id, a: a, n: 1, el: el, img: el.querySelector('img'), conta: el.querySelector('.apres-conta') };
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-acao]');
+      if (b) {
+        var acao = b.dataset.acao;
+        if (acao === 'ant') irSlide(apres.n - 1);
+        else if (acao === 'prox') irSlide(apres.n + 1);
+        else if (acao === 'tela') alternarTelaCheia();
+        else if (acao === 'fechar') sairApresentacao();
+      } else if (e.target === apres.img) {
+        // clique no slide: metade direita avança, metade esquerda volta
+        var r = apres.img.getBoundingClientRect();
+        irSlide(apres.n + (e.clientX > r.left + r.width / 2 ? 1 : -1));
+      }
+    });
+    var x0 = null;
+    el.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (x0 == null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) irSlide(apres.n + (dx < 0 ? 1 : -1));
+    });
+    irSlide(1);
+    el.querySelector('[data-acao="fechar"]').focus();
+  }
+
+  function irSlide(n) {
+    if (!apres) return;
+    n = Math.max(1, Math.min(apres.a.slides, n));
+    apres.n = n;
+    apres.img.src = slideSrc(apres.id, n);
+    apres.img.alt = apres.a.titulo + ', slide ' + n + ' de ' + apres.a.slides;
+    apres.conta.textContent = n + ' / ' + apres.a.slides;
+    apres.el.querySelector('.ant').disabled = n === 1;
+    apres.el.querySelector('.prox').disabled = n === apres.a.slides;
+    if (n < apres.a.slides) new Image().src = slideSrc(apres.id, n + 1); // pré-carrega o próximo
+  }
+
+  function alternarTelaCheia() {
+    if (!apres) return;
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    else if (apres.el.requestFullscreen) apres.el.requestFullscreen().catch(function () {});
+  }
+
+  function fecharApresentacao() {
+    if (!apres) return;
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    apres.el.remove();
+    document.body.style.overflow = '';
+    apres = null;
+  }
+  function sairApresentacao() {
+    var cat = apres ? apres.a.cat : '';
+    fecharApresentacao();
+    location.hash = '#' + cat;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!apres) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); irSlide(apres.n + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); irSlide(apres.n - 1); }
+    else if (e.key === 'Home') irSlide(1);
+    else if (e.key === 'End') irSlide(apres.a.slides);
+    else if (e.key === 'Escape' && !document.fullscreenElement) sairApresentacao();
+    else if (e.key === 'f' || e.key === 'F') alternarTelaCheia();
+  });
 
   q.addEventListener('input', function () {
     estado.busca = q.value;
