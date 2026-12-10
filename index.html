@@ -987,14 +987,20 @@
       ? '<iframe src="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview" title="' + esc(v.titulo) + '" allow="autoplay; fullscreen" allowfullscreen></iframe>'
       : '<div class="sem-link"><div><strong>Link do Drive ainda não cadastrado</strong><p>O vídeo aparecerá aqui assim que o link for incluído.</p></div></div>';
 
+    // GN/Corban vendo vídeo do EGV: tudo continua dentro da área dele (voltar e "Mais vídeos").
+    var naAreaGN = !!USUARIO.gn && (estado.origem === 'gn' || v.gn ||
+      (!USUARIO.interno && (v.categoria || []).indexOf('egv') >= 0));
+    if (naAreaGN) { estado.origem = 'gn'; cat = 'egv'; }
     // Mais vídeos: primeiro os da mesma trilha
-    var outros = VIDEOS.filter(function (o) { return o.id !== v.id; }).sort(function (a, b) {
+    var outros = VIDEOS.filter(function (o) {
+      return o.id !== v.id && (!naAreaGN || (o.categoria || []).indexOf('egv') >= 0);
+    }).sort(function (a, b) {
       return ((b.categoria || []).indexOf(cat) >= 0) - ((a.categoria || []).indexOf(cat) >= 0);
     });
 
     app.innerHTML =
       '<div class="assistir"><div>' +
-        (estado.origem === 'gn' && USUARIO.gn ? voltar('#area-gn', 'Área do GN e Corban')
+        (naAreaGN ? voltar('#area-gn', 'Área do GN e Corban')
           : cat ? voltar('#' + cat, 'Tudo em 1 · ' + trilha(cat).nome) : voltar('#', 'Início')) +
         '<div class="player">' + player + '</div>' +
         '<h1>' + esc(v.titulo) + '</h1>' +
