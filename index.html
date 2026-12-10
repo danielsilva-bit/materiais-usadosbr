@@ -771,6 +771,7 @@
   function renderAreaGN() {
     document.title = 'Área do GN e Corban · EGV · Materiais Usadosbr';
     estado.cat = 'egv';
+    estado.origem = 'gn';
     var vids = VIDEOS.filter(function (v) { return (v.categoria || []).indexOf('egv') >= 0; })
       .sort(function (a, b) { return (b.gn ? 1 : 0) - (a.gn ? 1 : 0); });
     var vCad = vids.filter(function (v) { return v.gn; })[0];
@@ -826,6 +827,7 @@
   function renderTrilha(cat) {
     var t = trilha(cat);
     estado.cat = cat;
+    estado.origem = '';
     document.title = 'Tudo em 1 · ' + t.nome + ' · Materiais Usadosbr';
     app.innerHTML =
       voltar('#', 'Início') +
@@ -992,7 +994,8 @@
 
     app.innerHTML =
       '<div class="assistir"><div>' +
-        (cat ? voltar('#' + cat, 'Tudo em 1 · ' + trilha(cat).nome) : voltar('#', 'Início')) +
+        (estado.origem === 'gn' && USUARIO.gn ? voltar('#area-gn', 'Área do GN e Corban')
+          : cat ? voltar('#' + cat, 'Tudo em 1 · ' + trilha(cat).nome) : voltar('#', 'Início')) +
         '<div class="player">' + player + '</div>' +
         '<h1>' + esc(v.titulo) + '</h1>' +
         '<div class="linha-canal"><div class="avatar" aria-hidden="true">U</div>' +
@@ -1046,6 +1049,7 @@
     var v = h && VIDEOS.find(function (x) { return x.id === h; });
     if (v) return renderAssistir(v);
     estado.cat = '';
+    estado.origem = '';
     renderInicio();
   }
 
