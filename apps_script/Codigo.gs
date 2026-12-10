@@ -6,6 +6,8 @@
  * script, que confere o e-mail e devolve só o que a pessoa pode ver:
  *   - Contas Google @usadosbr.com: entram sempre e veem tudo, inclusive os vídeos internos.
  *   - Outras contas: só entram se estiverem na aba "Autorizados", e nunca recebem vídeos internos.
+ *   - GN e Corban: entram se o e-mail estiver na aba de usuários da V3 com EGV = SIM (ou se já
+ *     venderam EGV). Veem os vídeos marcados GN e a lista das próprias corretoras no EGV.
  *
  * Dois jeitos de entrar:
  *   - "Entrar com Google": o token do Google é conferido no tokeninfo.
@@ -16,7 +18,7 @@
  * Planilha:
  *   Aba "Videos":      id | titulo | descricao | categoria | duracao | drive | passos | interno
  *                      categoria: egv, lojas ou "egv, lojas"   passos: um por linha na célula
- *                      interno: SIM para vídeos só da Usadosbr
+ *                      interno: SIM para vídeos só da Usadosbr, GN para vídeos só de GN e Corban
  *   Aba "Autorizados": email | nome | observacao
  *
  * Propriedades do script (Configurações do projeto → Propriedades do script):
@@ -37,6 +39,9 @@ const SESSAO_HORAS = 12;          // validade da sessão de quem entra por códi
 const CODIGO_MINUTOS = 10;        // validade do código enviado por e-mail
 const CODIGO_TENTATIVAS = 5;      // erros permitidos por código
 const PEDIDOS_POR_15MIN = 3;      // códigos que um mesmo e-mail pode pedir a cada 15 minutos
+const GN_CACHE_MIN = 5;           // de quanto em quanto tempo a lista de GN/Corban é relida da V3
+const V3_COL_EGV_PADRAO = 29;     // coluna AC, usada se a aba de usuários não tiver o cabeçalho "EGV"
+const ABA_EMAIL_CRM = 'Email_CRM';
 
 // ---------- Entrada HTTP ----------
 
@@ -49,7 +54,7 @@ function doPost(e) {
     const corpo = JSON.parse(e.postData.contents);
     if (corpo.acao === 'publicos') return _json(_publicos());
     if (corpo.acao === 'videos') return _json(_videos(corpo.token));
-    if (corpo.acao === 'pedir_codigo') return _json(_pedirCodigo(corpo.email));
+    if (corpo.acao === 'pedir_codigo') return _json(_pedirCodigo(corpo.email, corpo.tipo));
     if (corpo.acao === 'validar_codigo') return _json(_validarCodigo(corpo.email, corpo.codigo));
     return _json({ ok: false, erro: 'acao_invalida' });
   } catch (err) {
@@ -60,27 +65,32 @@ function doPost(e) {
 
 // ---------- Regras de acesso ----------
 
-/** Link aberto: qualquer pessoa recebe os vídeos que NÃO são internos, sem login. */
+/** Link aberto: qualquer pessoa recebe os vídeos que NÃO são internos nem de GN, sem login. */
 function _publicos() {
-  return { ok: true, usuario: null, videos: _lerVideos().filter(v => !v.interno) };
+  return { ok: true, usuario: null, area_gn: true, videos: _lerVideos().filter(v => !v.interno && !v.gn) };
 }
 
 function _videos(token) {
   const login = String(token || '').indexOf('s1.') === 0 ? _verificarSessao(token) : _verificarToken(token);
   if (!login.ok) return login;
 
-  const acesso = _acesso(login.email, login.hd);
+  let acesso = _acesso(login.email, login.hd);
+  if (acesso && acesso.interno) acesso.gn = true;
+  else if (_ehGN(login.email)) acesso = { interno: false, gn: true };
   if (!acesso) {
     _registrar(login.email, 'negado');
     return { ok: false, erro: 'sem_acesso', email: login.email };
   }
 
-  const videos = _lerVideos().filter(v => acesso.interno || !v.interno);
-  return {
+  const videos = _lerVideos().filter(v => acesso.interno || (!v.interno && (acesso.gn || !v.gn)));
+  const resp = {
     ok: true,
-    usuario: { email: login.email, nome: login.nome, interno: acesso.interno },
+    area_gn: true,
+    usuario: { email: login.email, nome: login.nome, interno: acesso.interno, gn: !!acesso.gn },
     videos: videos
   };
+  if (acesso.gn) resp.corretoras = _minhasCorretoras(login.email);
+  return resp;
 }
 
 /**
@@ -112,7 +122,7 @@ function _verificarToken(token) {
 
 // ---------- Código por e-mail ----------
 
-function _pedirCodigo(email) {
+function _pedirCodigo(email, tipo) {
   email = _normalEmail(email);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, erro: 'email_invalido' };
 
@@ -122,8 +132,13 @@ function _pedirCodigo(email) {
   if (pedidos >= PEDIDOS_POR_15MIN) return { ok: false, erro: 'muitos_pedidos' };
   cache.put(chaveLimite, String(pedidos + 1), 15 * 60);
 
-  // A resposta é a mesma para quem está ou não na lista, para não revelar quem tem acesso.
-  if (!_autorizado(email)) {
+  // Área do GN: quem ainda não fez o primeiro acesso na LP recebe o aviso para fazer.
+  if (tipo === 'gn' && !_ehGN(email)) {
+    _registrar(email, 'codigo negado (gn)');
+    return { ok: false, erro: 'gn_sem_cadastro', email: email };
+  }
+  // Demais: a resposta é a mesma para quem está ou não na lista, para não revelar quem tem acesso.
+  if (!_autorizado(email) && !_ehGN(email)) {
     _registrar(email, 'codigo negado');
     return { ok: true };
   }
@@ -169,7 +184,7 @@ function _validarCodigo(email, codigo) {
   }
 
   cache.remove(chave);
-  if (!_autorizado(email)) return { ok: false, erro: 'sem_acesso', email: email };
+  if (!_autorizado(email) && !_ehGN(email)) return { ok: false, erro: 'sem_acesso', email: email };
   _registrar(email, 'entrou por codigo');
   return { ok: true, sessao: _criarSessao(email) };
 }
@@ -253,7 +268,8 @@ function _lerVideos() {
       duracao: _duracao(l.duracao),
       drive: String(l.drive || '').trim(),
       passos: String(l.passos || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean),
-      interno: /^(sim|s|x|true|1)$/i.test(String(l.interno || '').trim())
+      interno: /^(sim|s|x|true|1)$/i.test(String(l.interno || '').trim()),
+      gn: /^(gn|corban|gn\s*\/\s*corban)$/i.test(String(l.interno || '').trim())
     }));
 }
 
@@ -286,6 +302,145 @@ function _linhas(nomeAba) {
 
 function _registrar(email, resultado) {
   console.log('acesso ' + resultado + ': ' + email);
+}
+
+// ---------- GN e Corban (lê a V3, só leitura) ----------
+
+/** true se o e-mail está na aba de usuários da V3 com EGV = SIM, ou se já vendeu EGV. */
+function _ehGN(email) {
+  email = _normalEmail(email);
+  return !!email && _cadastroGN().emails.indexOf('\n' + email + '\n') >= 0;
+}
+
+/** Corretoras EGV do GN (como GN da venda ou como quem fez a venda), mais recentes primeiro. */
+function _minhasCorretoras(email) {
+  email = _normalEmail(email);
+  const envios = {};
+  _linhas(ABA_EMAIL_CRM).forEach(l => {
+    const id = String(l.vendaid || '').trim();
+    if (id) envios[id] = { sit: String(l['situação'] || l.situacao || '').trim(), data: l.data };
+  });
+  const fuso = Session.getScriptTimeZone();
+  return _cadastroGN().vendas
+    .filter(v => v.gn === email || v.usu === email)
+    .map(v => {
+      const e = envios[v.id] || {};
+      const quando = e.data instanceof Date ? Utilities.formatDate(e.data, fuso, 'dd/MM') : '';
+      return { nome: v.nome, status: v.status, data: v.data, pago: v.pago,
+               email_crm: e.sit === 'Enviado' ? 'Enviado ' + quando : (e.sit === 'Anterior' ? 'Liberado' : (e.sit ? 'Em preparo' : '')) };
+    })
+    .sort((a, b) => _ordData(b.data) - _ordData(a.data));
+}
+
+function _ordData(s) {
+  const m = String(s || '').match(/^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?/);
+  return m ? Number(m[3] + m[2] + m[1] + (m[4] || '00') + (m[5] || '00')) : 0;
+}
+
+/** Lista de GN/Corban e vendas EGV, guardada em cache por GN_CACHE_MIN minutos. */
+function _cadastroGN() {
+  const cache = CacheService.getScriptCache();
+  const salvo = _cacheLer(cache, 'gncad');
+  if (salvo) return JSON.parse(salvo);
+  const dados = _montarCadastroGN();
+  _cacheGravar(cache, 'gncad', JSON.stringify(dados), GN_CACHE_MIN * 60);
+  return dados;
+}
+
+function _montarCadastroGN() {
+  // ID da V3: vem do RelatorioEGV.gs (mesmo projeto) ou da propriedade do script V3_ID. Fica fora do GitHub.
+  const v3Id = typeof REL_V3_ID !== 'undefined' ? REL_V3_ID : _prop('V3_ID');
+  if (!v3Id) throw new Error('Falta o ID da V3 (RelatorioEGV.gs ou propriedade V3_ID).');
+  const v3 = SpreadsheetApp.openById(v3Id);
+  const emails = {};
+  const vendas = [];
+  let fonte = null;
+  v3.getSheets().forEach(sh => {
+    if (sh.getLastRow() < 2 || sh.getLastColumn() < 2) return;
+    const cab = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(h => String(h).trim());
+    const cabN = cab.map(_semAcento);
+    const nomeAba = _semAcento(sh.getName());
+
+    // Aba de usuários: e-mail + coluna EGV
+    if (!fonte && nomeAba.indexOf('usuario') >= 0) {
+      let iE = cabN.indexOf('email');
+      if (iE < 0) iE = cabN.findIndex(h => h.replace(/[^a-z]/g, '').indexOf('email') >= 0);
+      let iG = cabN.indexOf('egv');
+      if (iG < 0) iG = V3_COL_EGV_PADRAO - 1;
+      if (iE < 0) return;
+      fonte = { aba: sh.getName(), colunaEmail: cab[iE], colunaEgv: cab[iG] || ('coluna ' + (iG + 1)) };
+      sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(iE, iG) + 1).getValues().forEach(l => {
+        if (/^(sim|s|x|true|1)$/i.test(String(l[iG]).trim())) {
+          const e = _normalEmail(l[iE]);
+          if (e) emails[e] = 1;
+        }
+      });
+    }
+
+    // Aba de vendas: vendas EGV (quem vendeu também é GN/Corban)
+    const iId = cab.indexOf('vendaId'), iProd = cab.indexOf('produtos');
+    if (iId >= 0 && iProd >= 0) {
+      const col = n => cab.indexOf(n);
+      const c = { st: col('status'), gn: col('gnEmail'), usu: col('usuarioEmail'), fan: col('nomeFantasia'),
+                  raz: col('razaoSocial'), dt: col('dataHora'), pg: col('pagoEm') };
+      sh.getRange(2, 1, sh.getLastRow() - 1, cab.length).getValues().forEach(l => {
+        if (!l[iId] || String(l[iProd]).toLowerCase().indexOf('egv') < 0) return;
+        const v = {
+          id: String(l[iId]), status: String(l[c.st] || ''), gn: _normalEmail(l[c.gn]), usu: _normalEmail(l[c.usu]),
+          nome: String(l[c.fan] || l[c.raz] || ''), data: _textoData(l[c.dt]), pago: _textoData(l[c.pg])
+        };
+        vendas.push(v);
+        if (v.gn) emails[v.gn] = 1;
+        if (v.usu) emails[v.usu] = 1;
+      });
+    }
+  });
+  return { emails: '\n' + Object.keys(emails).join('\n') + '\n', vendas: vendas, fonte: fonte,
+           total: Object.keys(emails).length, em: new Date().toISOString() };
+}
+
+function _textoData(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
+  const s = String(v || '').trim();
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? m[3] + '/' + m[2] + '/' + m[1] : s;
+}
+
+function _semAcento(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+// O cache do Google guarda até 100 KB por chave: textos maiores são divididos em partes.
+function _cacheGravar(cache, chave, texto, seg) {
+  const partes = [];
+  for (let i = 0; i < texto.length; i += 90000) partes.push(texto.slice(i, i + 90000));
+  const obj = { [chave + ':n']: String(partes.length) };
+  partes.forEach((p, i) => { obj[chave + ':' + i] = p; });
+  cache.putAll(obj, seg);
+}
+
+function _cacheLer(cache, chave) {
+  const n = Number(cache.get(chave + ':n') || 0);
+  if (!n) return null;
+  const chaves = [];
+  for (let i = 0; i < n; i++) chaves.push(chave + ':' + i);
+  const got = cache.getAll(chaves);
+  if (chaves.some(k => got[k] == null)) return null;
+  return chaves.map(k => got[k]).join('');
+}
+
+/**
+ * Rode pelo editor para conferir a leitura da V3. Mostra só nomes de aba/coluna e contagens.
+ * Para testar um e-mail: diagnosticoGN('fulano@empresa.com')
+ */
+function diagnosticoGN(email) {
+  CacheService.getScriptCache().remove('gncad:n');
+  const d = _cadastroGN();
+  console.log('Aba de usuários: ' + (d.fonte ? d.fonte.aba + ' · e-mail em "' + d.fonte.colunaEmail +
+              '" · EGV em "' + d.fonte.colunaEgv + '"' : 'NÃO ENCONTRADA (só quem já vendeu EGV entra)'));
+  console.log('E-mails liberados para a área do GN: ' + d.total + ' · vendas EGV: ' + d.vendas.length);
+  if (email) console.log(email + ' -> ' + (_ehGN(email) ? 'entra' : 'não entra') +
+                         ' · corretoras: ' + _minhasCorretoras(email).length);
 }
 
 // ---------- Utilidades ----------

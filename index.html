@@ -442,6 +442,52 @@
   .cod-links { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
   .link-simples { border: 0; background: none; color: #A9E34B; cursor: pointer; font-size: 13px; padding: 4px 0; text-decoration: underline; }
   .carregando { min-height: 60vh; display: grid; place-items: center; color: var(--muted); }
+  .login-erro a { color: #A9E34B; font-weight: 700; }
+
+  /* GN e Corban */
+  .tag-gn { background: #2F80ED; color: #fff; }
+  .c-gn { --borda: linear-gradient(#2F80ED, #2F80ED); --brilho: #2F80ED; }
+  .gn-card {
+    grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 20px 22px; border-radius: 18px; text-decoration: none; color: #fff; margin-top: 16px;
+    background: linear-gradient(45deg, #0B2D4E 0%, #164F8F 60%, #2F80ED 100%);
+    transition: box-shadow .2s, transform .2s;
+  }
+  .gn-card:hover, .gn-card:focus-visible { box-shadow: 0 12px 28px -10px rgba(11,45,78,.55); transform: translateY(-2px); }
+  .gn-card .crm-icone { background: rgba(255,255,255,.14); color: #fff; }
+  .gn-card .crm-texto .t-marca { color: #A9E34B; }
+  .gn-card .crm-texto > span:last-child { color: #DCE7F2; }
+  .gn-card .crm-botao { background: #fff; color: #0B2D4E; }
+  @media (prefers-reduced-motion: reduce) { .gn-card { transition: none; } .gn-card:hover { transform: none; } }
+  .gn-topo { background: linear-gradient(45deg, #0B2D4E 0%, #164F8F 60%, #2F80ED 100%); color: #fff; border-radius: 18px; padding: 22px 24px; }
+  .gn-topo small { color: #A9E34B; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+  .gn-topo h1 { margin: 6px 0 6px; font: 700 26px/1.2 Poppins, sans-serif; }
+  .gn-topo p { margin: 0; color: #DCE7F2; }
+  .gn-ok { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; background: rgba(25,194,103,.18);
+    border: 1px solid rgba(25,194,103,.55); color: #fff; padding: 8px 14px; border-radius: 999px; font-weight: 700; }
+  .gn-ok::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--verde); }
+  .gn-passos { display: grid; gap: 14px; margin-top: 18px; }
+  @media (min-width: 900px) { .gn-passos { grid-template-columns: repeat(3, 1fr); } }
+  .gn-passo { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .gn-passo .n { width: 40px; height: 40px; border-radius: 50%; background: var(--verde); color: #fff; display: grid; place-items: center; font: 700 18px Poppins, sans-serif; }
+  .gn-passo .quem { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .gn-passo h2 { margin: 0; font: 700 18px/1.3 Poppins, sans-serif; }
+  .gn-passo p { margin: 0; color: var(--muted); }
+  .gn-passo .acoes-gn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .btn-gn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; text-decoration: none;
+    font: 700 14px Poppins, sans-serif; background: var(--verde); color: #04210F; }
+  .btn-gn.sec { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+  .btn-gn:hover { filter: brightness(1.05); }
+  .gn-tabela { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .gn-tabela th, .gn-tabela td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 14px; }
+  .gn-tabela th { border-top: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .st { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--border); color: var(--text); }
+  .st.paga { background: rgba(25,194,103,.18); color: #0E7A3E; }
+  .st.espera { background: rgba(255,176,32,.2); color: #7A4E00; }
+  .st.erro { background: rgba(229,72,77,.15); color: #A3262B; }
+  @media (prefers-color-scheme: dark) { .st.paga { color: #7BE0A6; } .st.espera { color: #FFD27A; } .st.erro { color: #FF9EA1; } }
+  .gn-ajuda { margin: 0; padding-left: 20px; color: var(--muted); }
+  .gn-ajuda li { margin: 4px 0; }
 </style>
 </head>
 <body>
@@ -624,12 +670,14 @@
     return '<div class="thumb ' + corClasse(v) + '" data-capa="' + esc(capa(v)) + '">' + img +
       (n ? '<span class="passo-num" aria-label="Passo ' + n + '">' + n + '</span>' : '') +
       (v.interno ? '<span class="tag-interno">Uso interno</span>' : '') +
+      (v.gn ? '<span class="tag-interno tag-gn">Só GN e Corban</span>' : '') +
       '<span class="duracao">' + esc(v.duracao) + '</span></div>';
   }
 
   // Cor do contorno: interno ganha de tudo; EGV azul, Lojas verde, os dois em degradê.
   function corClasse(v) {
     if (v.interno) return 'c-interno';
+    if (v.gn) return 'c-gn';
     var cat = v.categoria || [];
     var egv = cat.indexOf('egv') >= 0, lojas = cat.indexOf('lojas') >= 0;
     return egv && lojas ? 'c-ambos' : egv ? 'c-egv' : lojas ? 'c-lojas' : '';
@@ -702,7 +750,75 @@
           '<span class="crm-botao">Abrir o CRM <span aria-hidden="true">&#8599;</span>' +
             '<span class="sr-only"> (abre em nova aba)</span></span>' +
         '</a>' +
+        (AREA_GN ? '<a class="gn-card" href="#area-gn">' +
+          '<span class="crm-icone" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg>' +
+          '</span>' +
+          '<span class="crm-texto"><span class="t-marca">EGV Auto Service</span><strong>Sou GN ou Corban</strong>' +
+            '<span>Cadastre corretoras no EGV e acompanhe quem já pagou.</span></span>' +
+          '<span class="crm-botao">' + (USUARIO.gn ? 'Abrir a minha área' : 'Entrar') + ' <span aria-hidden="true">&rarr;</span></span>' +
+        '</a>' : '') +
       '</section>';
+    topo();
+  }
+
+  // ---------- Área do GN e Corban (#area-gn) ----------
+  var SITUACAO = {
+    PAGA: ['Pagou', 'paga'], AGUARDANDO_PAGAMENTO: ['Aguardando o PIX', 'espera'],
+    AGUARDANDO_ACEITE: ['Aguardando aceite do termo', 'espera'], CANCELADO: ['Cancelada', ''],
+    ERRO_CADASTRO: ['Erro no cadastro', 'erro']
+  };
+  function renderAreaGN() {
+    document.title = 'Área do GN e Corban · EGV · Materiais Usadosbr';
+    estado.cat = 'egv';
+    var vids = VIDEOS.filter(function (v) { return (v.categoria || []).indexOf('egv') >= 0; })
+      .sort(function (a, b) { return (b.gn ? 1 : 0) - (a.gn ? 1 : 0); });
+    var vCad = vids.filter(function (v) { return v.gn; })[0];
+    var vBase = VIDEOS.filter(function (v) { return v.id === 'subir-base-crm'; })[0];
+    var nome = String(USUARIO.nome || '').trim().split(/\s+/)[0];
+    var lista = CORRETORAS || [];
+    var tabela = lista.length
+      ? '<table class="gn-tabela"><thead><tr><th>Corretora</th><th>Situação</th><th>Acesso ao CRM</th></tr></thead><tbody>' +
+        lista.map(function (c) {
+          var st = SITUACAO[c.status] || [c.status, ''];
+          return '<tr><td>' + esc(c.nome) + '<div class="canal">' + esc(String(c.data || '').slice(0, 10)) + '</div></td>' +
+            '<td><span class="st ' + st[1] + '">' + esc(st[0]) + '</span></td>' +
+            '<td>' + esc(c.status === 'PAGA' ? (c.email_crm || 'Em preparo') : '—') + '</td></tr>';
+        }).join('') + '</tbody></table>'
+      : '<p class="vazio">Você ainda não tem corretoras no EGV. Quando cadastrar, elas aparecem aqui.</p>';
+    app.innerHTML =
+      voltar('#', 'Início') +
+      '<section class="gn-topo"><small>EGV Auto Service · GN e Corban</small>' +
+        '<h1>' + (nome ? 'Olá, ' + esc(nome) + '!' : 'Área do GN e Corban') + '</h1>' +
+        '<p>Tudo o que você precisa para vender o EGV, sem precisar chamar ninguém.</p>' +
+        '<div class="gn-ok">Seu EGV está liberado</div></section>' +
+      '<div class="gn-passos">' +
+        '<div class="gn-passo"><div class="n">1</div><div class="quem">Você</div><h2>Cadastre a corretora no EGV</h2>' +
+          '<p>Na LP de vendas, escolha o produto EGV. Se ele não aparecer, atualize a página (F5).</p>' +
+          '<div class="acoes-gn"><a class="btn-gn" href="https://vendas.usadosbr.com/" target="_blank" rel="noopener">Abrir a LP de vendas &#8599;</a>' +
+          (vCad ? '<a class="btn-gn sec" href="#' + esc(vCad.id) + '">Ver o vídeo</a>' : '') + '</div></div>' +
+        '<div class="gn-passo"><div class="n">2</div><div class="quem">A corretora</div><h2>Aceita o termo e paga o PIX</h2>' +
+          '<p>Pago o PIX, ela recebe sozinha o e-mail com o acesso ao CRM, com você em cópia.</p>' +
+          '<div class="acoes-gn"><a class="btn-gn sec" href="#minhas-corretoras">Ver quem já pagou</a></div></div>' +
+        '<div class="gn-passo"><div class="n">3</div><div class="quem">A corretora</div><h2>Sobe a base de clientes no CRM</h2>' +
+          '<p>Com a planilha modelo. Cada cliente precisa de um e-mail diferente.</p>' +
+          '<div class="acoes-gn"><a class="btn-gn" href="assets/modelo-base-egv.csv" download>Baixar planilha modelo</a>' +
+          (vBase ? '<a class="btn-gn sec" href="#' + esc(vBase.id) + '">Ver o vídeo</a>' : '') + '</div></div>' +
+      '</div>' +
+      '<section class="secao" aria-labelledby="minhas-corretoras" style="margin-top:32px">' +
+        '<h2 class="secao-titulo" id="minhas-corretoras">Minhas corretoras no EGV<span>atualiza em poucos minutos</span></h2>' +
+        tabela + '</section>' +
+      '<section class="secao" aria-labelledby="sec-gn-vids">' +
+        '<h2 class="secao-titulo" id="sec-gn-vids">Vídeos do EGV<span>os marcados “Só GN e Corban” não aparecem para a corretora</span></h2>' +
+        grade(vids) + '</section>' +
+      '<section class="secao" aria-labelledby="sec-gn-ajuda">' +
+        '<h2 class="secao-titulo" id="sec-gn-ajuda">A corretora não conseguiu entrar no CRM?</h2>' +
+        '<ol class="gn-ajuda">' +
+          '<li>O login é o e-mail do responsável que você informou no cadastro.</li>' +
+          '<li>Ela cria a senha pelo botão <b>Definir minha senha</b> do e-mail de acesso.</li>' +
+          '<li>O e-mail com login e senha do Painel Revenda é de outro sistema: para o CRM, não serve.</li>' +
+          '<li>Não resolveu? Fale com o seu contato na Usadosbr.</li>' +
+        '</ol></section>';
     topo();
   }
 
@@ -884,6 +1000,7 @@
           '<div class="acoes"><button class="btn" type="button" id="copiar">Copiar link do vídeo</button><span class="aviso-copia" id="copiado" role="status"></span></div>' +
         '</div>' +
         (v.interno ? '<div class="alerta" role="note"><strong>Uso interno da Usadosbr.</strong>Não envie às corretoras. Só contas @usadosbr.com veem este vídeo.</div>' : '') +
+        (v.gn ? '<div class="alerta" role="note"><strong>Material para GN e Corban.</strong>Não envie às corretoras. Só aparece na área do GN e Corban.</div>' : '') +
         '<div class="caixa"><p>' + esc(v.descricao) + '</p></div>' +
         ((v.passos && v.passos.length) ? '<section class="caixa" aria-labelledby="neste"><h2 id="neste">Neste vídeo</h2><ol class="passos">' +
           v.passos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></section>' : '') +
@@ -920,6 +1037,10 @@
     var h = decodeURIComponent(location.hash.slice(1));
     fecharApresentacao();
     if (trilha(h)) return renderTrilha(h);
+    if (h === 'area-gn' || h === 'minhas-corretoras') {
+      if (USUARIO.gn) { renderAreaGN(); if (h === 'minhas-corretoras') { var a = document.getElementById(h); if (a) a.scrollIntoView(); } return; }
+      if (AREA_GN) return abrirLoginGN();
+    }
     var idAp = h.indexOf('apresentacao-') === 0 ? h.slice(13) : '';
     if (APRESENTACOES[idAp]) { renderTrilha(APRESENTACOES[idAp].cat); return abrirApresentacao(idAp); }
     var v = h && VIDEOS.find(function (x) { return x.id === h; });
@@ -1118,6 +1239,8 @@
           }
           return;
         }
+        if (d.area_gn) AREA_GN = true;
+        CORRETORAS = d.corretoras || [];
         iniciarApp(d.usuario, d.videos || []);
       })
       .catch(function () {
@@ -1143,8 +1266,13 @@
   // a página volta a pedir login como antes.
   var ABERTO = false;
   var PUBLICOS = null;
+  var AREA_GN = false;      // o cofre já tem a área do GN e Corban
+  var LOGIN_GN = false;     // a tela de login está no modo GN e Corban
+  var CORRETORAS = [];
   function modoAberto(sim) {
     ABERTO = sim;
+    LOGIN_GN = false;
+    document.getElementById('botao-google').hidden = false;
     document.getElementById('login-voltar').hidden = !sim;
     document.getElementById('login-titulo').textContent = sim ? 'Área da equipe Usadosbr' : 'Entre para ver os vídeos';
     document.getElementById('login-texto').textContent = sim
@@ -1154,6 +1282,23 @@
     document.querySelector('.login-ou').hidden = sim;
     if (sim) telaCodigo('nenhum'); else telaCodigo('inicio');
   }
+  // Entrada do GN e Corban: e-mail da LP de vendas + código de 6 dígitos
+  function abrirLoginGN() {
+    LOGIN_GN = true;
+    erroLogin('');
+    document.getElementById('login-titulo').textContent = 'Área do GN e Corban · EGV';
+    document.getElementById('login-texto').textContent =
+      'Digite o e-mail que você usa na LP de vendas (vendas.usadosbr.com). Vamos mandar um código de 6 dígitos para ele.';
+    document.getElementById('botao-google').hidden = true;
+    document.querySelector('.login-ou').hidden = true;
+    document.getElementById('login-ajuda').hidden = true;
+    document.getElementById('login-voltar').hidden = false;
+    telaCodigo('email');
+    mostrar('login');
+    var c = document.getElementById('cod-email'); if (c) c.focus();
+  }
+  function semHash() { if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+
   // Login falhou antes de saber se o link aberto existe: confere em segundo plano,
   // para a tela de login ganhar o "Voltar aos vídeos".
   function sondarAberto() {
@@ -1168,6 +1313,7 @@
       .then(function (d) {
         if (!d.ok) { modoAberto(false); mostrar('login'); return; }
         modoAberto(true);
+        if (d.area_gn) AREA_GN = true;
         PUBLICOS = d.videos || [];
         iniciarApp(null, PUBLICOS);
       })
@@ -1178,11 +1324,13 @@
       });
   }
   document.getElementById('entrar').addEventListener('click', function () {
-    erroLogin(''); mostrar('login');
+    erroLogin(''); if (LOGIN_GN) modoAberto(ABERTO); mostrar('login');
   });
   document.getElementById('login-voltar').addEventListener('click', function () {
     erroLogin('');
-    if (PUBLICOS) iniciarApp(null, PUBLICOS); else carregarPublico();
+    if (LOGIN_GN) { modoAberto(true); semHash(); }
+    if (USUARIO.email) { mostrar('app'); rota(); }
+    else if (PUBLICOS) iniciarApp(null, PUBLICOS); else carregarPublico();
   });
 
   // ---------- Código por e-mail (para quem não tem conta Google) ----------
@@ -1212,7 +1360,11 @@
     muitas_tentativas: 'Muitas tentativas erradas. Peça um novo código.'
   };
   function erroCodigo(d) {
-    if (d && d.erro === 'sem_acesso') {
+    if (d && d.erro === 'gn_sem_cadastro') {
+      erroLogin('O e-mail <b>' + esc(d.email) + '</b> ainda não tem o EGV liberado na LP de vendas. ' +
+        'Faça o primeiro acesso em <a href="https://vendas.usadosbr.com/" target="_blank" rel="noopener">vendas.usadosbr.com</a> ' +
+        'com este e-mail e volte aqui. Se acabou de fazer, tente de novo em alguns minutos.');
+    } else if (d && d.erro === 'sem_acesso') {
       erroLogin('O e-mail <b>' + esc(d.email) + '</b> não tem acesso a estes materiais.');
     } else {
       erroLogin(ERROS_CODIGO[d && d.erro] || 'Não foi possível concluir agora. Tente de novo em instantes.');
@@ -1221,11 +1373,12 @@
   function pedirCodigo() {
     erroLogin('');
     ocupado(formEmail, true, 'Enviando…');
-    return postar({ acao: 'pedir_codigo', email: emailCodigo })
+    return postar({ acao: 'pedir_codigo', email: emailCodigo, tipo: LOGIN_GN ? 'gn' : '' })
       .then(function (d) {
         if (!d.ok) return erroCodigo(d);
-        document.getElementById('cod-aviso').innerHTML =
-          'Se <b>' + esc(emailCodigo) + '</b> estiver liberado, o código chega em instantes. Ele vale 10 minutos.';
+        document.getElementById('cod-aviso').innerHTML = LOGIN_GN
+          ? 'Enviamos um código para <b>' + esc(emailCodigo) + '</b>. Ele vale 10 minutos.'
+          : 'Se <b>' + esc(emailCodigo) + '</b> estiver liberado, o código chega em instantes. Ele vale 10 minutos.';
         telaCodigo('codigo');
         var c = document.getElementById('cod-numero'); c.value = ''; c.focus();
       })
@@ -1253,6 +1406,7 @@
       .then(function (d) {
         if (!d.ok) return erroCodigo(d);
         try { sessionStorage.setItem(TOKEN_KEY, d.sessao); } catch (er) {}
+        if (LOGIN_GN) { modoAberto(true); if (location.hash !== '#area-gn') history.replaceState(null, '', '#area-gn'); }
         telaCodigo('inicio');
         carregar(d.sessao);
       })
@@ -1269,6 +1423,8 @@
 
   document.getElementById('sair').addEventListener('click', function () {
     telaCodigo('inicio');
+    semHash();
+    CORRETORAS = [];
     esquecerToken();
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
     VIDEOS = [];
