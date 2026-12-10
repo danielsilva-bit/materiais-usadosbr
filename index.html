@@ -524,11 +524,11 @@
   // Trilhas da tela de início (a ordem aqui é a ordem dos botões)
   var TRILHAS = [
     { cat: 'lojas', nome: 'Lojas e Concessionárias', links: [
-      { titulo: 'Planilha modelo', sub: 'Importação de leads · CSV', href: 'assets/modelo-importacao-leads.csv', baixar: true },
+      { titulo: 'Planilha modelo', sub: 'Base de clientes · CSV', href: 'assets/modelo-base-lojas.csv', baixar: true },
       { titulo: 'Painel Revenda', sub: 'console.usadosbr.com', href: 'https://console.usadosbr.com/painel-revenda', ilustra: 'revenda' }
     ] },
     { cat: 'egv', nome: 'EGV', links: [
-      { titulo: 'Planilha modelo', sub: 'Importação de leads · CSV', href: 'assets/modelo-importacao-leads.csv', baixar: true },
+      { titulo: 'Planilha modelo', sub: 'Base de clientes · CSV', href: 'assets/modelo-base-egv.csv', baixar: true },
       { titulo: 'Cadastro de corretoras', sub: 'vendas.usadosbr.com', href: 'https://vendas.usadosbr.com/', ilustra: 'credito' }
     ], ordem: true }
   ];
@@ -546,7 +546,7 @@
       ['Onde eu uso o sistema?',
        'No app Tudo em 1, para Android e iOS, e na versão desktop, que é onde você sobe a base e roda a análise de crédito.'],
       ['Como subo a minha base de clientes?',
-       'Na versão desktop, pelo upload de um arquivo CSV. Baixe a Planilha modelo no topo desta página, preencha e siga o [vídeo de como subir a base](#subir-base-crm).'],
+       'Na versão desktop, pelo upload de um arquivo CSV. Baixe a Planilha modelo no topo desta página, troque Nome, E-mail, Celular e CPF pelos dos seus clientes e siga o [vídeo de como subir a base](#subir-base-crm). Cada cliente precisa de um e-mail diferente: sem e-mail, deixe o fictício que já vem na linha.'],
       ['Como sei quem tem crédito aprovado?',
        'Depois do upload, o sistema analisa o crédito de toda a base de uma vez. Quem tem crédito aprovado fica identificado para você chamar na hora. Veja também o [vídeo do relatório de pré-aprovados](#relatorio-pre-aprovados).'],
       ['Quanto custa?',
@@ -564,7 +564,7 @@
       ['Por onde eu começo?',
        'Entre no CRM com o seu acesso e siga os vídeos desta trilha: primeiro [como subir a base no Simulador](#subir-base-simulador), depois [como extrair o relatório de pré-aprovados](#relatorio-pre-aprovados).'],
       ['Qual arquivo eu uso para subir a base de clientes?',
-       'Baixe a Planilha modelo (CSV) no topo desta página e preencha uma linha por cliente. Não mude os nomes das colunas. Sem o CPF do cliente, não tem como fazer a análise de crédito.'],
+       'Baixe a Planilha modelo (CSV) no topo desta página e troque Nome, E-mail, Celular e CPF pelos dos seus clientes, uma linha por cliente. Não mude os nomes das colunas. Cada cliente precisa de um e-mail diferente: sem e-mail, deixe o fictício que já vem na linha. Sem o CPF do cliente, não tem como fazer a análise de crédito.'],
       ['Como eu envio a base para a pré-aprovação?',
        'Pelo Simulador de pré-aprovação: abra a opção de envio de base, selecione o arquivo e acompanhe o processamento até o fim. O [vídeo](#subir-base-simulador) mostra o passo a passo.'],
       ['Como vejo quais clientes foram pré-aprovados?',
