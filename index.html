@@ -274,6 +274,87 @@
   .trilha:hover .t-seta, .trilha:focus-visible .t-seta { background: rgba(255,255,255,.32); }
   @media (prefers-reduced-motion: reduce) { .trilha { transition: none; } .trilha:hover { transform: none; } }
 
+  /* Início (layout de 11/12/2026): faixa de boas-vindas, atalhos, trilhas com progresso e vídeos novos */
+  .pg-inicio .topo .busca { display: none; }
+  .inicio2 { max-width: 1100px; margin: 8px auto 0; display: grid; gap: 14px; }
+  .boas-vindas {
+    position: relative; overflow: hidden; display: flex; align-items: flex-end; gap: 16px;
+    background: linear-gradient(45deg, #0B2D4E 0%, #0C467E 100%); color: #fff; border-radius: 18px;
+    padding: 24px 24px 0; min-height: 150px;
+  }
+  .boas-vindas::after {
+    content: ""; position: absolute; right: 70px; top: -70px; width: 220px; height: 220px; border-radius: 50%;
+    border: 26px solid rgba(25,194,103,.22); pointer-events: none;
+  }
+  .bv-texto { flex: 1; align-self: center; padding-bottom: 24px; position: relative; z-index: 1; }
+  .boas-vindas h1 { font-size: 28px; margin: 0 0 4px; }
+  .boas-vindas p { margin: 0; color: #B9CCE0; font-size: 16px; }
+  .boas-vindas img { width: 150px; height: auto; display: block; position: relative; z-index: 1; flex-shrink: 0; border-radius: 14px 14px 0 0; }
+  @media (max-width: 599px) { .boas-vindas { padding-top: 20px; } .boas-vindas h1 { font-size: 23px; } .boas-vindas img { width: 104px; } }
+  /* Atalhos (GN/Corban e CRM) no mesmo tamanho dos cards de trilha: 2 duplas de cards 4:3 */
+  .atalhos { display: grid; gap: 16px; }
+  @media (min-width: 600px) { .atalhos { grid-template-columns: 1fr 1fr; } }
+  .atalho {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px;
+    aspect-ratio: 4 / 3; padding: 28px; border-radius: 22px; text-decoration: none;
+    color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    transition: border-color .2s, box-shadow .2s, transform .2s;
+  }
+  .atalho::after {
+    content: ""; position: absolute; right: -70px; top: -70px; width: 260px; height: 260px; border-radius: 50%;
+    border: 34px solid rgba(11,45,78,.06); pointer-events: none;
+  }
+  .atalho:hover, .atalho:focus-visible { box-shadow: 0 12px 28px -12px rgba(11,45,78,.45); transform: translateY(-3px); }
+  .atalho.a-crm:hover, .atalho.a-crm:focus-visible { border-color: var(--cor-lojas); }
+  .atalho .crm-icone { width: 56px; height: 56px; border-radius: 16px; position: relative; z-index: 1; }
+  .atalho .crm-icone svg { width: 28px; height: 28px; }
+  .at-texto { display: flex; flex-direction: column; gap: 4px; position: relative; z-index: 1; margin-top: auto; }
+  .at-texto small { font: 700 14px Poppins, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--cor-lojas); }
+  .at-texto strong { font: 700 30px/1.2 Poppins, sans-serif; }
+  .at-texto span { color: var(--muted); font-size: 15px; }
+  .at-acao {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
+    padding: 11px 20px; border-radius: 999px; font: 700 15px Poppins, sans-serif; white-space: nowrap;
+    background: var(--verde); color: #04210F;
+  }
+  /* GN e Corban em destaque: azul cheio, botão branco */
+  .atalho.a-gn { background: linear-gradient(45deg, #0B2D4E 0%, #164F8F 55%, #2F80ED 100%); border-color: transparent; color: #fff; }
+  .atalho.a-gn::after { border-color: rgba(255,255,255,.14); }
+  .atalho.a-gn:hover, .atalho.a-gn:focus-visible { border-color: transparent; box-shadow: 0 12px 28px -10px rgba(11,45,78,.55); }
+  .atalho.a-gn .crm-icone { background: rgba(255,255,255,.16); color: #fff; }
+  .atalho.a-gn .at-texto small { color: var(--lima); }
+  .atalho.a-gn .at-texto span { color: #DCE7F2; }
+  .atalho.a-gn .at-acao { background: #fff; color: #0B2D4E; }
+  @media (max-width: 599px) {
+    .atalho { aspect-ratio: 1 / 1; max-height: 340px; }
+    .at-texto strong { font-size: 26px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .atalho { transition: none; } .atalho:hover { transform: none; } }
+  .sec-titulo { font-size: 18px; margin: 14px 0 0; }
+  /* "Escolha a sua trilha": centralizado, com linha verde da paleta dividindo as duas duplas de cards */
+  .divisor-trilha { display: flex; align-items: center; gap: 16px; margin: 18px 0 4px; text-align: center; font-size: 20px; }
+  .divisor-trilha::before, .divisor-trilha::after {
+    content: ""; flex: 1; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--verde));
+  }
+  .divisor-trilha::after { background: linear-gradient(90deg, var(--verde), transparent); }
+  /* Trilhas no início: cards grandes e mais quadrados (4:3), para a escolha da trilha ser o principal da página */
+  .inicio2 .trilha { aspect-ratio: 4 / 3; min-height: 0; padding: 28px 84px 28px 28px; border-radius: 22px; }
+  .inicio2 .trilha strong { font-size: 30px; }
+  .inicio2 .trilha .t-marca { font-size: 14px; }
+  .inicio2 .trilha .t-qtd { font-size: 15px; }
+  .inicio2 .trilha::after { width: 260px; height: 260px; right: -70px; top: -70px; border-width: 34px; }
+  .inicio2 .trilha .t-seta { width: 48px; height: 48px; right: 24px; bottom: 24px; font-size: 22px; }
+  @media (max-width: 599px) { .inicio2 .trilha { aspect-ratio: 1 / 1; max-height: 340px; } .inicio2 .trilha strong { font-size: 26px; } }
+  .t-prog { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; position: relative; z-index: 1; }
+  .t-barra { height: 6px; border-radius: 6px; background: rgba(255,255,255,.25); overflow: hidden; }
+  .t-barra i { display: block; height: 100%; border-radius: 6px; background: var(--lima); }
+  .t-prog small { font-size: 13px; opacity: .9; }
+  .tag-visto {
+    position: absolute; right: 8px; top: 8px; display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(0,0,0,.78); color: #C0F08A; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+  }
+  .tag-visto svg { width: 12px; height: 12px; }
+
   /* Card do CRM (início) */
   .crm-card {
     grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
@@ -566,6 +647,18 @@
     catch (e) { return 'tudo'; }
   }
   function salvarVisao(v) { try { localStorage.setItem('materiais_visao', v); } catch (e) {} }
+  // Vídeos e apresentações já abertos (ficam lembrados neste navegador, para a barra de progresso das trilhas)
+  var VISTOS = lerVistos();
+  function lerVistos() {
+    try { var a = JSON.parse(localStorage.getItem('materiais_vistos') || '[]'); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+  function marcarVisto(id) {
+    if (!id || VISTOS.indexOf(id) >= 0) return;
+    VISTOS.push(id);
+    try { localStorage.setItem('materiais_vistos', JSON.stringify(VISTOS)); } catch (e) {}
+  }
+  function visto(id) { return VISTOS.indexOf(id) >= 0; }
   var ROTULO = { egv: 'EGV', lojas: 'Lojas' };
   // Trilhas da tela de início (a ordem aqui é a ordem dos botões)
   var TRILHAS = [
@@ -671,6 +764,7 @@
       (n ? '<span class="passo-num" aria-label="Passo ' + n + '">' + n + '</span>' : '') +
       (v.interno ? '<span class="tag-interno">Uso interno</span>' : '') +
       (v.gn ? '<span class="tag-interno tag-gn">Só GN e Corban</span>' : '') +
+      (visto(v.id) ? '<span class="tag-visto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Assistido</span>' : '') +
       '<span class="duracao">' + esc(v.duracao) + '</span></div>';
   }
 
@@ -720,44 +814,52 @@
 
   function topo() { window.scrollTo(0, 0); app.focus({ preventScroll: true }); }
 
-  // Início: Iago + um botão grande por trilha
+  // Início: faixa de boas-vindas com o Iago, atalhos (GN e CRM) e trilhas com progresso
+  function progressoTrilha(lista) {
+    var n = lista.length, v = lista.filter(function (x) { return visto(x.id); }).length;
+    var txt = !n ? '' : v === n ? 'Trilha concluída' : v ? v + ' de ' + n + ' assistidos' : 'Nenhum assistido ainda';
+    return '<span class="t-prog"><span class="t-barra" role="progressbar" aria-valuemin="0" aria-valuemax="' + n +
+      '" aria-valuenow="' + v + '" aria-label="Progresso da trilha"><i style="width:' + (n ? Math.round(v / n * 100) : 0) + '%"></i></span>' +
+      '<small>' + txt + '</small></span>';
+  }
   function renderInicio() {
     document.title = 'Materiais Usadosbr';
+    document.body.classList.add('pg-inicio');
     var nome = String(USUARIO.nome || '').trim().split(/\s+/)[0];
     app.innerHTML =
-      '<section class="inicio">' +
-        '<div class="inicio-hero"><img src="assets/iago.png" alt="Iago, mascote da Usadosbr"></div>' +
-        '<div class="inicio-texto">' +
+      '<section class="inicio2">' +
+        '<div class="boas-vindas"><div class="bv-texto">' +
           '<h1>' + (nome ? 'Olá, ' + esc(nome) + '!' : 'Olá!') + '</h1>' +
-          '<p>Escolha a sua trilha de vídeos.</p>' +
-          '<div class="trilhas">' + TRILHAS.map(function (t) {
-            var lista = daTrilha(t.cat), n = lista.length;
-            var ni = lista.filter(function (v) { return v.interno; }).length;
-            return '<a class="trilha t-' + t.cat + '" href="#' + t.cat + '">' +
-              '<span class="t-seta" aria-hidden="true">&rarr;</span>' +
-              '<span class="t-marca">Tudo em 1</span>' +
-              '<strong>' + esc(t.nome) + '</strong>' +
-              '<span class="t-qtd">' + n + (n === 1 ? ' vídeo' : ' vídeos') +
-                (ni ? ' · ' + ni + (ni === 1 ? ' interno' : ' internos') : '') + '</span></a>';
-          }).join('') + '</div>' +
+          '<p>Escolha uma trilha ou continue de onde parou.</p></div>' +
+          '<img src="assets/iago.png" alt="Iago, mascote da Usadosbr"></div>' +
+        '<div class="atalhos">' +
+          (AREA_GN ? '<a class="atalho a-gn" href="#area-gn">' +
+            '<span class="crm-icone" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg>' +
+            '</span>' +
+            '<span class="at-texto"><small>EGV Auto Service</small><strong>Sou GN ou Corban</strong><span>Cadastre corretoras e acompanhe quem já pagou</span></span>' +
+            '<span class="at-acao">' + (USUARIO.gn ? 'Abrir a minha área' : 'Entrar') + ' <span aria-hidden="true">&rarr;</span></span>' +
+          '</a>' : '') +
+          '<a class="atalho a-crm" href="https://crm.tudoem1.app/" target="_blank" rel="noopener">' +
+            '<span class="crm-icone" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 2 4-4M8 21h8"/></svg>' +
+            '</span>' +
+            '<span class="at-texto"><small>Tudo em 1</small><strong>CRM Tudo em 1</strong><span>Um só acesso para EGV, lojas e concessionárias</span></span>' +
+            '<span class="at-acao">Abrir o CRM <span aria-hidden="true">&#8599;</span><span class="sr-only"> (abre em nova aba)</span></span>' +
+          '</a>' +
         '</div>' +
-        '<a class="crm-card" href="https://crm.tudoem1.app/" target="_blank" rel="noopener">' +
-          '<span class="crm-icone" aria-hidden="true">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-3 3 2 4-4M8 21h8"/></svg>' +
-          '</span>' +
-          '<span class="crm-texto"><span class="t-marca">Tudo em 1</span><strong>CRM Tudo em 1</strong>' +
-            '<span>Um só acesso para EGV, lojas e concessionárias.</span></span>' +
-          '<span class="crm-botao">Abrir o CRM <span aria-hidden="true">&#8599;</span>' +
-            '<span class="sr-only"> (abre em nova aba)</span></span>' +
-        '</a>' +
-        (AREA_GN ? '<a class="gn-card" href="#area-gn">' +
-          '<span class="crm-icone" aria-hidden="true">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/></svg>' +
-          '</span>' +
-          '<span class="crm-texto"><span class="t-marca">EGV Auto Service</span><strong>Sou GN ou Corban</strong>' +
-            '<span>Cadastre corretoras no EGV e acompanhe quem já pagou.</span></span>' +
-          '<span class="crm-botao">' + (USUARIO.gn ? 'Abrir a minha área' : 'Entrar') + ' <span aria-hidden="true">&rarr;</span></span>' +
-        '</a>' : '') +
+        '<h2 class="divisor-trilha">Escolha a sua trilha</h2>' +
+        '<div class="trilhas">' + TRILHAS.map(function (t) {
+          var lista = daTrilha(t.cat), n = lista.length;
+          var ni = lista.filter(function (v) { return v.interno; }).length;
+          return '<a class="trilha t-' + t.cat + '" href="#' + t.cat + '">' +
+            '<span class="t-seta" aria-hidden="true">&rarr;</span>' +
+            '<span class="t-marca">Tudo em 1</span>' +
+            '<strong>' + esc(t.nome) + '</strong>' +
+            '<span class="t-qtd">' + n + (n === 1 ? ' vídeo' : ' vídeos') +
+              (ni ? ' · ' + ni + (ni === 1 ? ' interno' : ' internos') : '') + '</span>' +
+            progressoTrilha(lista) + '</a>';
+        }).join('') + '</div>' +
       '</section>';
     topo();
   }
@@ -979,6 +1081,7 @@
 
   function renderAssistir(v) {
     document.title = v.titulo + ' · Materiais Usadosbr';
+    marcarVisto(v.id);
     // Volta para a trilha de onde a pessoa veio (ou a primeira trilha do vídeo, se chegou pelo link)
     var cats = v.categoria || [];
     var cat = cats.indexOf(estado.cat) >= 0 ? estado.cat : (cats.filter(trilha)[0] || '');
@@ -1044,6 +1147,7 @@
   // Rotas: "" = início, #egv / #lojas = trilha, #id-do-video = assistir
   function rota() {
     var h = decodeURIComponent(location.hash.slice(1));
+    document.body.classList.remove('pg-inicio');
     fecharApresentacao();
     if (trilha(h)) return renderTrilha(h);
     if (h === 'area-gn' || h === 'minhas-corretoras') {
@@ -1070,6 +1174,7 @@
 
   function abrirApresentacao(id) {
     var a = APRESENTACOES[id];
+    marcarVisto('apresentacao-' + id);
     var el = document.createElement('div');
     el.className = 'apres';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', a.titulo);
