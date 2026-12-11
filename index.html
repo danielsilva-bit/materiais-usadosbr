@@ -769,9 +769,22 @@
     return '<div class="capa" aria-hidden="true"><small>Usadosbr</small><strong>' + esc(v.titulo) + '</strong></div>';
   }
 
+  // Capas próprias (assets/capas/<id>.jpg) para vídeos cujo primeiro quadro é só o fundo azul
+  var CAPAS = { 'chamar-cliente-whatsapp': 1, 'tarefas-agenda-anotacoes': 1, 'mover-lead-dashboard': 1 };
+
+  // Passos: um por linha na célula ou separados por ";" (colar na planilha costuma perder a quebra de linha)
+  function passosDe(v) {
+    var out = [];
+    (v.passos || []).forEach(function (p) {
+      String(p).split(/\s*;\s*/).forEach(function (x) { if (x.trim()) out.push(x.trim()); });
+    });
+    return out;
+  }
+
   function thumb(v, n) {
     var id = driveId(v.drive);
-    var img = v.capa ? '<img src="' + esc(v.capa) + '" alt="" loading="lazy">' : id
+    var capaSrc = v.capa || (CAPAS[v.id] ? 'assets/capas/' + v.id + '.jpg' : '');
+    var img = capaSrc ? '<img src="' + esc(capaSrc) + '" alt="" loading="lazy">' : id
       ? '<img src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w640" alt="" loading="lazy" onerror="this.outerHTML=this.parentNode.dataset.capa">'
       : capa(v);
     return '<div class="thumb ' + corClasse(v) + '" data-capa="' + esc(capa(v)) + '">' + img +
@@ -1087,7 +1100,7 @@
     var lista = apresentacoesComoMaterial().concat(VIDEOS).filter(function (v) {
       if (USUARIO.interno && estado.visao === 'abertos' && v.interno) return false;
       if (USUARIO.interno && estado.visao === 'internos' && !v.interno) return false;
-      return normal(v.titulo + ' ' + v.descricao + ' ' + (v.passos || []).join(' ')).indexOf(b) >= 0;
+      return normal(v.titulo + ' ' + v.descricao + ' ' + passosDe(v).join(' ')).indexOf(b) >= 0;
     });
     document.title = 'Busca · Materiais Usadosbr';
     app.innerHTML = '<h1 class="busca-titulo">Resultados para “' + esc(estado.busca.trim()) + '”</h1>' + seletorVisao() + grade(lista);
@@ -1128,8 +1141,8 @@
         (v.interno ? '<div class="alerta" role="note"><strong>Uso interno da Usadosbr.</strong>Não envie às corretoras. Só contas @usadosbr.com veem este vídeo.</div>' : '') +
         (v.gn ? '<div class="alerta" role="note"><strong>Material para GN e Corban.</strong>Não envie às corretoras. Só aparece na área do GN e Corban.</div>' : '') +
         '<div class="caixa"><p>' + esc(v.descricao) + '</p></div>' +
-        ((v.passos && v.passos.length) ? '<section class="caixa" aria-labelledby="neste"><h2 id="neste">Neste vídeo</h2><ol class="passos">' +
-          v.passos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></section>' : '') +
+        (passosDe(v).length ? '<section class="caixa" aria-labelledby="neste"><h2 id="neste">Neste vídeo</h2><ol class="passos">' +
+          passosDe(v).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></section>' : '') +
         linksTrilha(cat, 'links-video') +
       '</div>' +
       '<aside class="mais" aria-labelledby="mais-t"><h2 id="mais-t">Mais vídeos</h2><div class="lista">' +
