@@ -76,6 +76,9 @@ id, titulo, descricao, categoria (egv, lojas ou "egv, lojas"), duracao, drive, p
 2. Como subir a base no Simulador de pré-aprovação | lojas | 1:37
 3. Como extrair o relatório de pré-aprovados | egv e lojas | 1:10
 4. EGV Auto Service: cadastrando corretoras | egv | 2:28 | interno
+5. Como chamar o cliente no WhatsApp | egv e lojas | 0:40
+6. Tarefas, agenda e anotações | egv e lojas | 0:46
+7. Como mover o lead e ler o Dashboard | egv e lojas | 0:49
 
 ## Conferência de vídeo novo (obrigatória antes de publicar)
 - Antes de liberar um vídeo novo, conferir os quadros dele à procura de telas internas:
